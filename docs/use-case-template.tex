@@ -1,0 +1,615 @@
+\documentclass[12pt,a4paper]{article}
+
+% -------------------------------------------------
+% Sprache und Zeichencodierung
+% -------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+
+% -------------------------------------------------
+% Serifenlose Schrift
+% -------------------------------------------------
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% -------------------------------------------------
+% Seitenlayout und Gestaltung
+% -------------------------------------------------
+\usepackage[a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% -------------------------------------------------
+% Farben
+% -------------------------------------------------
+\definecolor{dunkelblau}{HTML}{1F4E79}
+\definecolor{hellblau}{HTML}{DCEAF7}
+\definecolor{hellgrau}{HTML}{F2F2F2}
+\definecolor{dunkelgrau}{HTML}{555555}
+\definecolor{gruen}{HTML}{E2F0D9}
+\definecolor{gelb}{HTML}{FFF2CC}
+
+% -------------------------------------------------
+% Hyperlinks
+% -------------------------------------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=dunkelblau,
+    urlcolor=dunkelblau,
+    pdftitle={Use-Case-Dokumentation},
+    pdfauthor={}
+}
+
+% -------------------------------------------------
+% Kopf- und Fußzeile
+% -------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Use-Case-Dokumentation}
+\rhead{Spieleprogramm}
+\cfoot{Seite \thepage\ von \pageref{LastPage}}
+
+% -------------------------------------------------
+% Eigene Befehle
+% -------------------------------------------------
+\newcommand{\projektname}{Name des Spiels}
+\newcommand{\autorname}{Vorname Nachname}
+\newcommand{\matrikelnummer}{Matrikelnummer}
+\newcommand{\teamname}{Teamname}
+\newcommand{\semester}{3. Semester}
+\newcommand{\abgabedatum}{\today}
+
+\newcommand{\pflichtfeld}{\textcolor{red}{\textbf{[Bitte ausfüllen]}}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% -------------------------------------------------
+% Dokumentbeginn
+% -------------------------------------------------
+\begin{document}
+
+% -------------------------------------------------
+% Titelseite
+% -------------------------------------------------
+\begin{titlepage}
+    \centering
+
+    \vspace*{2cm}
+
+    {\Huge\color{dunkelblau}\textbf{Use-Case-Dokumentation}\par}
+
+    \vspace{0.8cm}
+
+    {\LARGE für das Spiel: spielname\par}
+
+    \vspace{2cm}
+
+    \begin{tcolorbox}[
+        colback=hellblau,
+        colframe=dunkelblau,
+        width=0.85\textwidth,
+        arc=3mm,
+        boxrule=0.8pt
+    ]
+        \centering
+        \Large
+        \textbf{\projektname}
+    \end{tcolorbox}
+
+    \vfill
+
+    \begin{tabular}{rl}
+        \textbf{Name:} & \autorname \\
+        \textbf{Matrikelnummer:} & \matrikelnummer \\
+        \textbf{Team:} & \teamname \\
+        \textbf{Semester:} & \semester \\
+        \textbf{Abgabedatum:} & \abgabedatum \\
+    \end{tabular}
+
+    \vfill
+
+    {\large Informatik -- Softwareentwicklung\par}
+
+\end{titlepage}
+
+% -------------------------------------------------
+% Hinweise zur Verwendung
+% -------------------------------------------------
+\section*{Hinweise zur Verwendung}
+
+Dieses Dokument dient dazu, die Anwendungsfälle des zu entwickelnden
+Spieleprogramms systematisch zu beschreiben.
+
+Ein Anwendungsfall beschreibt, welche Funktion das Spiel aus Sicht einer
+Spielerin, eines Spielers oder eines externen Systems bereitstellt.
+Die Beschreibung sollte verständlich sein und keine konkreten
+Implementierungsdetails enthalten.
+
+\begin{tcolorbox}[
+    colback=gelb,
+    colframe=orange!70!black,
+    title=\textbf{Hinweise},
+    fonttitle=\bfseries
+]
+\begin{itemize}[leftmargin=*]
+    \item Beschreibt, \textbf{was} passieren soll, nicht wie es programmiert wird.
+    \item Verwende eindeutige Namen, zum Beispiel
+    \emph{„Neues Spiel starten“}.
+    \item Formuliere die Abläufe aus Sicht der beteiligten Akteure.
+    \item Jeder Use-Case sollte ein erkennbares Ziel besitzen.
+    \item Alternative und fehlerhafte Abläufe sollten dokumentiert werden.
+\end{itemize}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+% -------------------------------------------------
+% Projektübersicht
+% -------------------------------------------------
+\section{Projektübersicht}
+
+\subsection{Kurzbeschreibung des Spiels}
+
+\textbf{Beschreibung:}
+
+\begin{tcolorbox}[
+    colback=hellgrau,
+    colframe=gray!60,
+    height=3cm
+]
+\pflichtfeld
+
+Beschreibe das Spiel in wenigen Sätzen. Gehe dabei beispielsweise auf
+Spielziel, Spielprinzip und Zielgruppe ein.
+\end{tcolorbox}
+
+\subsection{Spielziel}
+
+\begin{tcolorbox}[
+    colback=hellgrau,
+    colframe=gray!60,
+    height=2cm
+]
+\pflichtfeld
+
+Was muss die Spielerin oder der Spieler erreichen?
+\end{tcolorbox}
+
+\subsection{Beteiligte Akteure}
+
+\begin{longtable}{P{0.25\textwidth} P{0.65\textwidth}}
+    \toprule
+    \textbf{Akteur} & \textbf{Beschreibung} \\
+    \midrule
+    \endhead
+
+    Spielerin/Spieler &
+    Person, die das Spiel verwendet. \\
+
+    Computersystem &
+    Das zu entwickelnde Spieleprogramm. \\
+
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Use-Case-Übersicht
+% -------------------------------------------------
+\section{Use-Case-Übersicht}
+
+Die folgende Tabelle gibt einen Überblick über alle geplanten
+Anwendungsfälle.
+
+\begin{longtable}{P{0.12\textwidth} P{0.30\textwidth} P{0.23\textwidth} P{0.23\textwidth}}
+    \toprule
+    \textbf{ID} &
+    \textbf{Name} &
+    \textbf{Hauptakteur} &
+    \textbf{Ziel} \\
+    \midrule
+    \endhead
+
+    UC-01 &
+    Neues Spiel starten &
+    Spielerin/Spieler &
+    Eine neue Partie beginnen \\
+
+    UC-02 &
+    Spielstand speichern &
+    Spielerin/Spieler &
+    Den aktuellen Fortschritt speichern \\
+
+    UC-03 &
+    Spielstand laden &
+    Spielerin/Spieler &
+    Eine gespeicherte Partie fortsetzen \\
+
+    UC-04 &
+    \pflichtfeld &
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    UC-05 &
+    \pflichtfeld &
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Beziehungen zwischen Use-Cases
+% -------------------------------------------------
+\section{Beziehungen zwischen Use-Cases}
+
+Beschreibe hier Beziehungen zwischen Anwendungsfällen, zum Beispiel:
+
+\begin{itemize}[leftmargin=*]
+    \item Ein Use-Case \emph{enthält} einen anderen Use-Case.
+    \item Ein Use-Case \emph{erweitert} einen anderen Use-Case.
+    \item Ein Use-Case ist Voraussetzung für einen anderen Use-Case.
+\end{itemize}
+
+\begin{longtable}{P{0.18\textwidth} P{0.22\textwidth} P{0.20\textwidth} P{0.30\textwidth}}
+    \toprule
+    \textbf{Use-Case} &
+    \textbf{Beziehung} &
+    \textbf{Ziel-Use-Case} &
+    \textbf{Beschreibung} \\
+    \midrule
+    \endhead
+
+    UC-\pflichtfeld &
+    enthält/erweitert &
+    UC-\pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Einzelne Use-Cases
+% -------------------------------------------------
+\section{Detaillierte Use-Cases}
+
+% -------------------------------------------------
+% Use-Case UC-01
+% -------------------------------------------------
+\subsection{UC-01 -- Neues Spiel starten}
+
+\begin{tcolorbox}[
+    colback=hellblau,
+    colframe=dunkelblau,
+    title=\textbf{Kurzbeschreibung},
+    fonttitle=\bfseries
+]
+Die Spielerin oder der Spieler startet eine neue Partie.
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}}
+    \toprule
+    \textbf{Merkmal} & \textbf{Beschreibung} \\
+    \midrule
+    \endhead
+
+    ID &
+    UC-01 \\
+
+    Name &
+    Neues Spiel starten \\
+
+    Hauptakteur &
+    Spielerin/Spieler \\
+
+    Weitere Akteure &
+    Keine oder \pflichtfeld \\
+
+    Ziel &
+    Eine neue Partie mit den festgelegten Startbedingungen beginnen. \\
+
+    Priorität &
+    Hoch / Mittel / Niedrig \\
+
+    Auslöser &
+    Die Spielerin oder der Spieler wählt im Hauptmenü
+    die Option „Neues Spiel“. \\
+
+    Vorbedingungen &
+    \begin{itemize}[leftmargin=*, nosep]
+        \item Das Spielprogramm wurde gestartet.
+        \item Das Hauptmenü wird angezeigt.
+    \end{itemize}
+    \\
+
+    Nachbedingungen bei Erfolg &
+    Eine neue Partie wurde gestartet. Die Spielwelt befindet sich
+    in ihrem Anfangszustand. \\
+
+    Nachbedingungen bei Fehler &
+    Das Hauptmenü bleibt geöffnet. Es wurde keine Partie gestartet. \\
+
+    \bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+
+\begin{enumerate}[leftmargin=*]
+    \item Die Spielerin oder der Spieler öffnet das Hauptmenü.
+    \item Die Option „Neues Spiel“ wird ausgewählt.
+    \item Das System erstellt eine neue Partie.
+    \item Das System initialisiert die Spielwelt.
+    \item Das System platziert die Spielfigur an der Startposition.
+    \item Das System zeigt die Spielansicht an.
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}}
+    \toprule
+    \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\
+    \midrule
+    \endhead
+
+    2a &
+    Die Spielerin oder der Spieler bricht den Vorgang ab.
+    Das System kehrt zum Hauptmenü zurück. \\
+
+    3a &
+    Die Spielwelt kann nicht initialisiert werden.
+    Das System zeigt eine verständliche Fehlermeldung an. \\
+
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+\subsubsection*{Besondere Anforderungen}
+
+\begin{itemize}[leftmargin=*]
+    \item Die neue Partie soll innerhalb von \pflichtfeld Sekunden starten.
+    \item Die Startposition muss immer gültig sein.
+    \item Die Spielfigur darf nicht innerhalb eines Hindernisses erscheinen.
+\end{itemize}
+
+\subsubsection*{Akzeptanzkriterien}
+
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}}
+    \toprule
+    \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\
+    \midrule
+    \endhead
+
+    A-01 &
+    Nach Auswahl von „Neues Spiel“ wird eine neue Partie erzeugt. &
+    Ja / Nein \\
+
+    A-02 &
+    Die Spielfigur befindet sich an einer gültigen Startposition. &
+    Ja / Nein \\
+
+    A-03 &
+    Die Spielansicht wird angezeigt. &
+    Ja / Nein \\
+
+    A-04 &
+    \pflichtfeld &
+    Ja / Nein \\
+
+    \bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Vorlage für weitere Use-Cases
+% -------------------------------------------------
+\subsection{UC-\pflichtfeld -- \pflichtfeld}
+
+\begin{tcolorbox}[
+    colback=hellblau,
+    colframe=dunkelblau,
+    title=\textbf{Kurzbeschreibung},
+    fonttitle=\bfseries
+]
+\pflichtfeld
+\end{tcolorbox}
+
+\begin{longtable}{P{0.28\textwidth} P{0.62\textwidth}}
+    \toprule
+    \textbf{Merkmal} & \textbf{Beschreibung} \\
+    \midrule
+    \endhead
+
+    ID &
+    UC-\pflichtfeld \\
+
+    Name &
+    \pflichtfeld \\
+
+    Hauptakteur &
+    \pflichtfeld \\
+
+    Weitere Akteure &
+    \pflichtfeld \\
+
+    Ziel &
+    \pflichtfeld \\
+
+    Priorität &
+    Hoch / Mittel / Niedrig \\
+
+    Auslöser &
+    \pflichtfeld \\
+
+    Vorbedingungen &
+    \begin{itemize}[leftmargin=*, nosep]
+        \item \pflichtfeld
+        \item \pflichtfeld
+    \end{itemize}
+    \\
+
+    Nachbedingungen bei Erfolg &
+    \pflichtfeld \\
+
+    Nachbedingungen bei Fehler &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+\subsubsection*{Standardablauf}
+
+\begin{enumerate}[leftmargin=*]
+    \item \pflichtfeld
+    \item \pflichtfeld
+    \item \pflichtfeld
+    \item \pflichtfeld
+\end{enumerate}
+
+\subsubsection*{Alternative und fehlerhafte Abläufe}
+
+\begin{longtable}{P{0.18\textwidth} P{0.72\textwidth}}
+    \toprule
+    \textbf{Schritt} & \textbf{Alternative oder Fehlerbehandlung} \\
+    \midrule
+    \endhead
+
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+\subsubsection*{Besondere Anforderungen}
+
+\begin{itemize}[leftmargin=*]
+    \item \pflichtfeld
+    \item \pflichtfeld
+\end{itemize}
+
+\subsubsection*{Akzeptanzkriterien}
+
+\begin{longtable}{P{0.12\textwidth} P{0.68\textwidth} P{0.12\textwidth}}
+    \toprule
+    \textbf{ID} & \textbf{Kriterium} & \textbf{Erfüllt} \\
+    \midrule
+    \endhead
+
+    A-\pflichtfeld &
+    \pflichtfeld &
+    Ja / Nein \\
+
+    A-\pflichtfeld &
+    \pflichtfeld &
+    Ja / Nein \\
+
+    \bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Nichtfunktionale Anforderungen
+% -------------------------------------------------
+\section{Nichtfunktionale Anforderungen}
+
+Nichtfunktionale Anforderungen beschreiben Eigenschaften des Systems,
+die über einzelne Funktionen hinausgehen.
+
+\begin{longtable}{P{0.15\textwidth} P{0.25\textwidth} P{0.45\textwidth}}
+    \toprule
+    \textbf{ID} & \textbf{Kategorie} & \textbf{Anforderung} \\
+    \midrule
+    \endhead
+
+    NFR-01 &
+    Bedienbarkeit &
+    Die wichtigsten Spielfunktionen sind ohne lange Einarbeitung erreichbar. \\
+
+    NFR-02 &
+    Performance &
+    Das Spiel reagiert innerhalb von \pflichtfeld Millisekunden auf Eingaben. \\
+
+    NFR-03 &
+    Fehlertoleranz &
+    Fehler werden verständlich angezeigt und führen nicht zum Absturz des Spiels. \\
+
+    NFR-04 &
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+% -------------------------------------------------
+% Offene Punkte
+% -------------------------------------------------
+\section{Offene Punkte und Annahmen}
+
+\subsection{Offene Fragen}
+
+\begin{longtable}{P{0.10\textwidth} P{0.55\textwidth} P{0.20\textwidth}}
+    \toprule
+    \textbf{ID} & \textbf{Frage} & \textbf{Verantwortlich} \\
+    \midrule
+    \endhead
+
+    F-01 &
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    F-02 &
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+\subsection{Annahmen}
+
+\begin{itemize}[leftmargin=*]
+    \item \pflichtfeld
+    \item \pflichtfeld
+    \item \pflichtfeld
+\end{itemize}
+
+% -------------------------------------------------
+% Änderungsverlauf
+% -------------------------------------------------
+\section{Änderungsverlauf}
+
+\begin{longtable}{P{0.15\textwidth} P{0.20\textwidth} P{0.25\textwidth} P{0.25\textwidth}}
+    \toprule
+    \textbf{Version} & \textbf{Datum} & \textbf{Autor/in} & \textbf{Änderung} \\
+    \midrule
+    \endhead
+
+    0.1 &
+    \pflichtfeld &
+    \pflichtfeld &
+    Erste Version \\
+
+    0.2 &
+    \pflichtfeld &
+    \pflichtfeld &
+    \pflichtfeld \\
+
+    \bottomrule
+\end{longtable}
+
+\end{document}

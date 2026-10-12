@@ -1,0 +1,365 @@
+%==============================================================================
+% GUI-Prototyp Dokumentation - LaTeX Template
+% Einfach nach Ihren Wünschen anpassen
+
+% Verwendungshinweise:
+% Screenshots einfügen
+%   Screenshots als PNG/JPG speichern (z.B. screenshot_login.png)
+%   In denselben Ordner wie die .tex-Datei legen
+%   In der Dokumentation mit \includegraphics{screenshot_login.png} verwenden
+
+% Kompilieren (bash)
+%   pdflatex dokument.tex
+
+% (Ggf. 2x ausführen, damit Verweise korrekt sind)
+%
+% Anpassungen
+%   [HIER EINTRAGEN] durch eigene Inhalte ersetzen
+%   Sections/Subsections löschen, die nicht relevant sind
+%   Farben ändern: Die definecolor-Zeilen oben anpassen
+
+% Tipps für Anfänger
+%   Text eingeben: Einfach zwischen den Befehlen schreiben
+%   Neue Zeile: \\ oder Leerzeile
+%   Fett: `\textbf{Text`
+%   Kursiv: \textit{Text}
+%   Bilder: Screenshots müssen im selben Ordner sein
+%==============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% --- PAKETE ---
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{booktabs}
+
+% --- SERIFENLOSE SCHRIFT ---
+\renewcommand{\familydefault}{\sfdefault}
+
+% --- LINK-FORMATIERUNG (keine roten Boxen) ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    hidelinks
+}
+
+% --- FARBEN DEFINIEREN ---
+\definecolor{primarycolor}{RGB}{41,128,185}
+\definecolor{accentcolor}{RGB}{230,126,34}
+
+% --- DOKUMENTANFANG ---
+\begin{document}
+
+% ============================================================================
+% TITELSEITE
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\LARGE \textbf{Dokumentation GUI-Prototyp}}
+    
+    \vspace{1cm}
+    {\Large Projektname: \textbf{Dein Projektname}}
+    
+    \vspace{3cm}
+    \textbf{Programmierprojekt 3. Semester BIN}
+    
+    \vspace{2cm}
+    Student/in: \textbf{Dein Name} \\
+    Matrikelnummer: \textbf{123456789} \\
+    Datum: \textbf{\today}
+    
+    \vfill
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% ÜBERBLICK
+% ============================================================================
+\section{Überblick}
+
+\subsection{Projektbeschreibung}
+Geben Sie hier eine kurze Beschreibung Ihres Projekts ein. Worum geht es?
+
+\subsection{Projektdetails}
+\begin{itemize}
+    \item \textbf{Projektname:} GUI-Prototyp für ...
+    \item \textbf{Zeitraum:} WS 2026/2027
+    \item \textbf{Zielgruppe:} Endnutzer, Administrator, etc.
+    \item \textbf{Technologie:} Web, Mobile, Desktop, etc.
+\end{itemize}
+
+% ============================================================================
+% ANFORDERUNGEN
+% ============================================================================
+\section{Anforderungen}
+
+\subsection{Funktionale Anforderungen}
+\begin{itemize}
+    \item [FA1] Der Nutzer kann sich anmelden
+    \item [FA2] Der Nutzer kann Daten eingeben
+    \item [FA3] Das System validiert die Eingaben
+\end{itemize}
+
+\subsection{Nicht-funktionale Anforderungen}
+\begin{itemize}
+    \item [NFA1] Die Anwendung lädt in unter 2 Sekunden
+    \item [NFA2] Die Benutzeroberfläche ist responsiv
+    \item [NFA3] Das Design folgt modernen UX-Prinzipien
+\end{itemize}
+
+% ============================================================================
+% USER STORIES
+% ============================================================================
+\section{User Stories}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+    \hline
+    \textbf{User Story 1} & \textbf{Anmeldung} \\
+    \hline
+    Rolle & Ein neuer Benutzer \\
+    Aktion & Ich möchte mich registrieren \\
+    Ziel & Um auf das System zuzugreifen \\
+    Akzeptanzkriterien & Das Registrierungsformular ist sichtbar \\
+    \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+    \hline
+    \textbf{User Story 2} & \textbf{Datenverwaltung} \\
+    \hline
+    Rolle & Ein registrierter Benutzer \\
+    Aktion & Ich möchte meine Daten bearbeiten \\
+    Ziel & Um meine Informationen aktuell zu halten \\
+    Akzeptanzkriterien & Änderungen werden gespeichert \\
+    \hline
+\end{tabular}
+\end{center}
+
+% ============================================================================
+% PROTOTYPE SCREENS
+% ============================================================================
+\section{Prototype Screens}
+
+\subsection{Startseite}
+% \includegraphics[width=0.8\textwidth]{screenshot_startseite.png}
+% \begin{figure}[H]
+    % \centering
+    % \includegraphics[width=0.7\textwidth]{screenshot_login.png}
+    % \caption{Login-Screen mit E-Mail und Passwort-Eingabe}
+    % \label{fig:login}
+% \end{figure}
+
+\textbf{Beschreibung:} Die Startseite zeigt eine Willkommensmeldung und Navigationsoptionen.
+
+\textbf{Design-Entscheidungen:}
+\begin{itemize}
+    \item Großes Hero-Image für Aufmerksamkeit
+    \item Klare Call-to-Action Buttons
+    \item Responsive Layout für mobile Geräte
+\end{itemize}
+
+\subsection{Anmeldeformular}
+% \includegraphics[width=0.8\textwidth]{screenshot_anmeldung.png}
+% \begin{figure}[H]
+    % \centering
+    % \includegraphics[width=0.85\textwidth]{screenshot_dashboard.png}
+    % \caption{Hauptdashboard mit Übersicht und Navigationsmenu}
+    % \label{fig:dashboard}
+% \end{figure}
+
+\textbf{Beschreibung:} Formular zur Benutzeranmeldung mit E-Mail und Passwort.
+
+\textbf{Design-Entscheidungen:}
+\begin{itemize}
+    \item Eingabefelder mit Clear-Icons
+    \item Passwort-Sichtbarkeitstoggle
+    \item Fehlerbehandlung mit farbigen Meldungen
+\end{itemize}
+
+% ============================================================================
+% BENUTZERFLUSS
+% ============================================================================
+\section{Benutzerfluss}
+
+\subsection{Hauptfluss: Anmeldung und Dashboard}
+
+\begin{enumerate}
+    \item Nutzer öffnet die Anwendung
+    \item System zeigt Startseite an
+    \item Nutzer klickt auf ,,Anmelden''
+    \item Nutzer gibt Anmeldedaten ein
+    \item System validiert Eingaben
+    \item Bei Erfolg: Dashboard wird angezeigt
+    \item Bei Fehler: Fehlermeldung wird angezeigt
+\end{enumerate}
+
+\textit{Hinweis: Ein Flowchart-Diagramm kann hier eingefügt werden (z.B. als Screenshot oder mit der tikz-Library).}
+
+% ============================================================================
+% DESIGN- UND STYLE GUIDELINES
+% ============================================================================
+\section{Design- und Style Guidelines}
+
+\subsection{Farbpalette}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+    \hline
+    \textbf{Farbe} & \textbf{RGB-Werte} & \textbf{Verwendung} \\
+    \hline
+    Primär (Blau) & 41, 128, 185 & Hauptbuttons, Links, Highlights \\
+    \hline
+    Akzent (Orange) & 230, 126, 34 & Call-to-Action, Warnmeldungen \\
+    \hline
+    Grau (Hell) & 240, 240, 240 & Hintergründe, Rahmen \\
+    \hline
+    Dunkelgrau & 50, 50, 50 & Text, Überschriften \\
+    \hline
+\end{tabular}
+\end{center}
+
+\subsection{Typographie}
+
+\begin{itemize}
+    \item \textbf{Schriftfamilie:} Sans-Serif (z.B. Arial, Helvetica)
+    \item \textbf{Überschrift H1:} 28pt, Fett, Primärfarbe
+    \item \textbf{Überschrift H2:} 20pt, Fett, Dunkelgrau
+    \item \textbf{Fließtext:} 12pt, Regular, Dunkelgrau
+    \item \textbf{Labels:} 10pt, Regular, Grau
+\end{itemize}
+
+\subsection{Komponenten-Spezifikationen}
+
+\textbf{Buttons:}
+\begin{itemize}
+    \item Höhe: 40px
+    \item Padding: 10px horizontal
+    \item Border-Radius: 4px
+    \item Primärer Button: Primärfarbe, weiße Schrift
+    \item Sekundärer Button: Grauer Hintergrund, dunkle Schrift
+\end{itemize}
+
+\textbf{Eingabefelder:}
+\begin{itemize}
+    \item Höhe: 36px
+    \item Border: 1px solid Hellgrau
+    \item Padding: 8px
+    \item Focus-State: Blauer Rand
+\end{itemize}
+
+% ============================================================================
+% TEST-SZENARIEN
+% ============================================================================
+\section{Test-Szenarien}
+
+\subsection{Szenario 1: Erfolgreiche Anmeldung}
+
+\textbf{Schritte:}
+\begin{enumerate}
+    \item Öffnen Sie die Anwendung
+    \item Klicken Sie auf ,,Anmelden''
+    \item Geben Sie gültige Anmeldedaten ein
+    \item Klicken Sie ,,Login''
+\end{enumerate}
+
+\textbf{Erwartetes Ergebnis:} Benutzer wird zum Dashboard weitergeleitet.
+
+\subsection{Szenario 2: Fehlerhafte Anmeldedaten}
+
+\textbf{Schritte:}
+\begin{enumerate}
+    \item Öffnen Sie die Anwendung
+    \item Klicken Sie auf ,,Anmelden''
+    \item Geben Sie ungültige Daten ein
+    \item Klicken Sie ,,Login''
+\end{enumerate}
+
+\textbf{Erwartetes Ergebnis:} Fehlermeldung wird angezeigt, Benutzer bleibt auf Anmeldseite.
+
+% ============================================================================
+% PROBLEME UND ERKENNTNISSE
+% ============================================================================
+\section{Probleme und Erkenntnisse}
+
+\subsection{Erfolge}
+\begin{itemize}
+    \item Responsive Design funktioniert auf allen Geräten
+    \item User Testing zeigte positive Reaktionen
+    \item Performance-Anforderungen werden erfüllt
+\end{itemize}
+
+\subsection{Probleme und Lösungen}
+\begin{itemize}
+    \item \textbf{Problem:} Inputfelder zu klein auf Mobilgeräten
+    \\ \textbf{Lösung:} Größe auf 44px erhöht (Touch-friendly)
+    
+    \item \textbf{Problem:} Farbe zu hell für bessere Lesbarkeit
+    \\ \textbf{Lösung:} Kontrastwerte nach WCAG 2.1 angepasst
+\end{itemize}
+
+\subsection{Zukünftige Verbesserungen}
+\begin{itemize}
+    \item Dark-Mode implementieren
+    \item Accessibility (WCAG) vollständig auditieren
+    \item Animation und Microinteractions hinzufügen
+    \item Internationalisierung (i18n) vorbereiten
+\end{itemize}
+
+% ============================================================================
+% FAZIT UND AUSBLICK
+% ============================================================================
+\section{Fazit und Ausblick}
+
+Diese Prototyp-Dokumentation zeigt die Kernelemente der GUI-Entwicklung. Das Design wurde mit modernen UX-Prinzipien entworfen und erfüllt die technischen Anforderungen.
+
+Für die nächste Phase sollten wir folgende Punkte adressieren:
+\begin{itemize}
+    \item Detaillierte Entwicklungsrichtlinien erstellen
+    \item Frontend-Implementierung beginnen
+    \item User-Testing in realistischen Szenarien durchführen
+\end{itemize}
+
+% ============================================================================
+% ANHANG
+% ============================================================================
+\appendix
+\section{Zusätzliche Screenshots}
+
+% \includegraphics[width=0.8\textwidth]{screenshot_anhang_1.png}
+% \includegraphics[width=0.8\textwidth]{screenshot_anhang_2.png}
+
+\section{Technische Details}
+
+\textbf{Browser-Kompatibilität:}
+\begin{itemize}
+    \item Chrome 90+
+    \item Firefox 88+
+    \item Safari 14+
+    \item Edge 90+
+\end{itemize}
+
+\textbf{Abhängigkeiten:}
+\begin{itemize}
+    \item HTML5
+    \item CSS3
+    \item JavaScript (ES6+)
+\end{itemize}
+
+\end{document}

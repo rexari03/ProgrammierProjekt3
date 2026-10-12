@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+
+actor Spieler
+
+rectangle "Gatekeeper – Das Fake-Ticket-Foul" {
+  usecase "Spielrunde starten" as Start
+  usecase "Spielstufe auswählen" as Stufe
+  usecase "Spielregeln ansehen" as Regeln
+  usecase "Ticket kontrollieren und\nEinlassentscheidung treffen" as Kontrolle
+  usecase "Spielrunde pausieren" as Pause
+  usecase "Spielrunde fortsetzen" as Fortsetzen
+  usecase "Spielergebnis ansehen" as Ergebnis
+  usecase "Bestenliste ansehen" as Bestenliste
+  usecase "Namen für Bestenliste eingeben" as Name
+  usecase "Terminal wiederherstellen" as Wiederherstellung
+}
+
+Spieler -- Start
+Spieler -- Stufe
+Spieler -- Regeln
+Spieler -- Kontrolle
+Spieler -- Pause
+Spieler -- Fortsetzen
+Spieler -- Ergebnis
+Spieler -- Bestenliste
+Spieler -- Name
+Spieler -- Wiederherstellung
+
+Start ..> Stufe : <<include>>
+Wiederherstellung ..> Kontrolle : <<extend>>\n[simulierter Absturz in Level 3]
+Name ..> Ergebnis : <<extend>>\n[Ergebnis qualifiziert sich für Bestenliste]
+
+@enduml

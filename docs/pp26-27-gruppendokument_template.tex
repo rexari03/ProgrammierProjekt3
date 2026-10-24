@@ -1,0 +1,90 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- NOTWENDIGE PAKETE ---
+\usepackage[utf8]{inputenc}    % Ermöglicht Sonderzeichen (Umlaute)
+\usepackage[T1]{fontenc}       % Korrekte Schriftkodierung
+\usepackage[ngerman]{babel}    % Deutsche Rechtschreibung und Begriffe
+\usepackage[margin=2.5cm]{geometry} % Seitenränder festlegen
+\usepackage{pdfpages}          % KRITISCH: Ermöglicht das Einfügen von externen PDF-Dateien
+
+% --- BEGINN DES DOKUMENTS ---
+\begin{document}
+
+% =============================================================================
+% TITELSEITE
+% =============================================================================
+\begin{titlepage}
+    \centering % Alles auf dieser Seite wird zentriert
+    
+    % Hauptüberschrift
+    \vspace*{2cm} % Abstand vom oberen Rand
+    {\Huge \bfseries Programmierprojekt 3. Semester \par}
+    
+    \vspace{4cm} % Vertikaler Abstand zum nächsten Block
+    
+    % Projekt-Team Name
+    % HIER: Den Namen des Teams eintragen (z.B. "Team CyberGuard")
+    {\Large \textbf{Team: [Name des Projekt-Teams hier eintragen]} \par}
+    
+    \vspace{1.5cm}
+    
+    % Titel des spezifischen Dokuments
+    % HIER: Den Zweck der Abgabe eintragen (z.B. "Anforderungsanalyse" oder "Enddokumentation")
+    {\huge \textbf{[Titel des Dokuments, z.B. Anforderungsanalyse]} \par}
+    
+    \vfill % Drückt den folgenden Block an das untere Ende der Seite
+    
+    % Aktuelles Datum
+    % \today fügt automatisch das heutige Datum im Format des gewählten babel-Pakets ein
+    {\large \today \par}
+    
+    \vspace{2cm}
+\end{titlepage}
+
+% =============================================================================
+% EINBINDUNG DER ERGEBNISDATEIEN
+% =============================================================================
+% HINWEIS FÜR STUDENTEN:
+% Mit dem Befehl \includepdf wird eine externe PDF-Datei in dieses Dokument geladen.
+% - [pages=-] bedeutet: Füge ALLE Seiten der PDF-Datei ein.
+% - Die PDF-Datei muss im selben Ordner wie diese .tex-Datei liegen.
+% - Ersetzen Sie "datei1.pdf" durch den tatsächlichen Dateinamen Ihrer Datei.
+
+% --- PDF 1: z.B. Anwendungsfälle ---
+% \includepdf[pages=-]{datei1.pdf}
+\includepdf[pages=-]{placeholder1.pdf} % Ersetzen durch z.B. usecases.pdf
+
+% --- PDF 2: z.B. GUI-Prototyp ---
+% \includepdf[pages=-]{datei2.pdf}
+\includepdf[pages=-]{placeholder2.pdf} % Ersetzen durch z.B. prototype.pdf
+
+% --- PDF 3: z.B. Klassendiagramm ---
+% \includepdf[pages=-]{datei3.pdf}
+\includepdf[pages=-]{placeholder3.pdf} % Ersetzen durch z.B. class_diagram.pdf
+
+% --- PDF 4: z.B. Sequenzdiagramm ---
+% \includepdf[pages=-]{datei4.pdf}
+\includepdf[pages=-]{placeholder4.pdf} % Ersetzen durch z.B. sequence_diagram.pdf
+
+% --- PDF 5: z.B. Projektplanung ---
+% \includepdf[pages=-]{datei5.pdf}
+\includepdf[pages=-]{placeholder5.pdf} % Ersetzen durch z.B. planning.pdf
+
+% --- PDF 6: z.B. Dokumentation/KI-Nachweis ---
+% \includepdf[pages=-]{datei6.pdf}
+\includepdf[pages=-]{placeholder6.pdf} % Ersetzen durch z.B. documentation.pdf
+
+% =============================================================================
+% ENDE DES DOKUMENTS
+% =============================================================================
+\end{document}
+
+% Anleitung für die Studierenden (kurze Zusammenfassung):
+
+    % Dateistruktur: Legt alle sechs PDF-Dateien, die ihr abgeben wollt, in den gleichen Ordner wie diese .tex-Datei.
+    % Anpassung:
+        % Ändert im Bereich \begin{titlepage} den Platzhalter [Name des Projekt-Teams hier eintragen] in euren echten Teamnamen.
+        % Ändert [Titel des Dokuments, z.B. Anforderungsanalyse] in den Namen eurer aktuellen Abgabe.
+    % PDFs verknüpfen: Ersetzt die Namen wie placeholder1.pdf durch eure echten Dateinamen (z. B. `team_cyberguard_usecases.pdf
+    % Kompilieren: Lasst das Dokument über pdfLaTeX kompilieren. Das Ergebnis ist eine einzige, saubere PDF-Datei mit einer professionellen Titelseite und allen euren Anhängen, was die Korrektur für den Dozenten erheblich erleichtert.
+    

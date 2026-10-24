@@ -1,0 +1,229 @@
+@startuml
+title Gatekeeper - Class Diagram
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 35
+skinparam packageStyle rectangle
+
+package "View (Presentation)" {
+class GameWindow <<JFrame>> <<boundary>>
+
+abstract class ScreenView <<JPanel>> <<boundary>> {
+    +display() : void
+}
+
+class MainMenuView {
+    +startNewGame() : void
+    +openSettings() : void
+    +openRules() : void
+    +openLeaderboard() : void
+    +quitGame() : void
+}
+
+class SettingsView {
+    +toggleSound() : void
+    +goBack() : void
+}
+
+enum ScreenType {
+    MAIN_MENU
+    STAGE_SELECTION
+    SETTINGS
+    GAME
+    FEEDBACK
+    RESULT
+    RULES
+    PAUSE
+    TERMINAL_DISRUPTION
+    LEADERBOARD
+    LEADERBOARD_NAME_ENTRY
+}
+GameWindow "1" *-- "1" ScreenView : displays
+ScreenView <|-- MainMenuView
+ScreenView <|-- SettingsView
+}
+
+package "Controller" {
+class GameController <<control>> {
+    +startNewRound(stage: GameStage) : void
+    +makeDecision(decision: AdmissionDecision) : DecisionResult
+    +goToNextTicket() : void
+    +pause() : void
+    +resume() : void
+    +restoreTerminal() : void
+    +showScreen(type: ScreenType) : void
+    +openSettings() : void
+    +openLeaderboard(stage: GameStage) : void
+    +submitLeaderboardEntry(name: String) : void
+    +toggleSound() : void
+    +quitGame() : void
+}
+}
+
+package "Model (Game Logic)" {
+class GameRound {
+    -state : GameState
+    -score : int
+    -remainingLives : int
+    -currentTicketNumber : int
+    -correctDecisions : int
+    -incorrectDecisions : int
+    +applyResult(result: DecisionResult) : void
+    +nextControlCase() : ControlCase
+    +pause() : void
+    +resume() : void
+    +restoreTerminal() : void
+    +finish() : RoundResult
+}
+
+class GameStage {
+    -name : String
+    -difficulty : Difficulty
+    -ticketCount : int
+    -timeLimitPerTicketSeconds : int
+    -startingLives : int = 3
+    -pointsPerCorrectDecision : int = 10
+}
+
+class ControlCase <<entity>>
+
+class Fan <<entity>>
+
+class Ticket {
+    -causesTerminalDisruption : boolean
+    +getFeature(type: FeatureType) : TicketFeature
+}
+
+class TicketFeature {
+    -type : FeatureType
+    -value : String
+}
+
+class ValidationRule {
+    -type : FeatureType
+    -expectedValue : String
+    -explanation : String
+    +validate(feature: TicketFeature) : boolean
+}
+
+class TicketValidationService <<service>> {
+    +evaluateDecision(case: ControlCase, stage: GameStage, decision: AdmissionDecision) : DecisionResult
+}
+
+class DecisionResult {
+    -decisionCorrect : boolean
+    -correctDecision : AdmissionDecision
+    -explanation : String
+    -scoreChange : int
+    -livesChange : int
+}
+
+class RoundResult {
+    -totalScore : int
+    -correctDecisions : int
+    -incorrectDecisions : int
+    -remainingLives : int
+}
+
+class TicketTimer {
+    -timeLimitSeconds : int
+    -remainingTimeSeconds : int
+    +start() : void
+    +pause() : void
+    +resume() : void
+    +reset() : void
+    +hasExpired() : boolean
+}
+
+class Leaderboard {
+    +getSortedEntries() : List<LeaderboardEntry>
+    +addEntry(entry: LeaderboardEntry) : void
+}
+
+class LeaderboardEntry {
+    -name : String
+    -score : int
+}
+
+enum AdmissionDecision {
+    ADMIT
+    REJECT
+}
+
+enum GameState {
+    RUNNING
+    PAUSED
+    TERMINAL_DISRUPTED
+    FINISHED
+}
+
+enum Difficulty {
+    EASY
+    MEDIUM
+    HARD
+}
+
+enum FeatureType {
+    EVENT
+    DATE
+    BARCODE_QR_CODE
+    SENDER
+    URL
+    SECURITY_FEATURE
+}
+
+GameRound "1" *-- "1" GameStage : uses
+GameRound "1" *-- "1..*" ControlCase : contains
+GameRound "1" *-- "1" TicketTimer : controls
+GameRound "1" *-- "0..1" RoundResult : creates
+ControlCase "1" *-- "1" Fan
+ControlCase "1" *-- "1" Ticket
+Ticket "1" *-- "1..*" TicketFeature : contains
+GameStage "1" *-- "1..*" ValidationRule : defines
+Leaderboard "1" --> "1" GameStage : one per stage
+}
+
+package "Management Services" {
+class LeaderboardManager <<service>> {
+    +getLeaderboard(stage: GameStage) : Leaderboard
+    +isQualified(result: RoundResult) : boolean
+    +addEntry(name: String, result: RoundResult) : void
+}
+
+class SoundManager <<service>> {
+    -soundEnabled : boolean
+    +toggle() : boolean
+}
+
+}
+
+GameController "1" --> "0..1" GameRound : controls
+GameWindow "1" -- "1" GameController
+MainMenuView ..> GameController
+SettingsView ..> GameController
+GameController ..> TicketValidationService : validates decisions
+GameController ..> LeaderboardManager : records results
+GameController ..> SoundManager : controls sound
+RoundResult "0..*" --> "1" GameStage : belongs to
+LeaderboardManager "1" *-- "0..*" Leaderboard : manages
+Leaderboard "1" *-- "0..*" LeaderboardEntry : contains
+
+GameWindow -[hidden]down- GameController
+GameController -[hidden]right- GameRound
+GameRound -[hidden]down- LeaderboardManager
+
+note bottom of GameStage
+  Stage names conflict: Use Case lists Padel/DEL/NFL,
+  while the GUI lists Oberliga/Regionalliga/Bundesliga.
+  Round size, timer and timeout behavior, qualification,
+  and persistent leaderboard storage remain undecided.
+end note
+
+note right of SettingsView
+  Sound on/off is the only setting specified
+  in the source documents.
+end note
+
+@enduml

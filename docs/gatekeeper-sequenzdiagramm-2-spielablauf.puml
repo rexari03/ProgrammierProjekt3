@@ -1,0 +1,52 @@
+@startuml
+title Gatekeeper - Sequenzdiagramm 2: Spielablauf
+hide footbox
+autonumber
+
+actor Spieler
+participant "GameController" as Controller
+participant "GameRound" as Round
+participant "GameWindow" as Window
+participant "TicketTimer" as Timer
+participant "TicketValidationService" as Validation
+
+note over Round, Timer
+    Start: 3 Leben, 0 Punkte.
+    Richtig: +10 Punkte. Falsch: -1 Leben.
+end note
+
+loop Solange Tickets und Leben vorhanden sind
+    Controller -> Round: nextControlCase()
+    Round --> Controller: case
+    Round -> Timer: reset() / start()
+    Controller -> Window: display(gameView, case)
+    Window --> Spieler: Fan und Ticket anzeigen
+
+    note over Spieler, Timer
+        Der Timer läuft während der Ticketprüfung.
+    end note
+
+    Controller -> Round: hasTimerExpired()
+    Round -> Timer: hasExpired()
+    Timer --> Round: expired
+    Round --> Controller: expired
+    alt Ticketzeit abgelaufen
+        note over Controller, Round
+            Das Ticket wird nicht gewertet.
+            Weiter mit Sequenzdiagramm 3.
+        end note
+        break Runde beenden
+        end
+    else Entscheidung rechtzeitig
+        Spieler -> Window: ADMIT oder REJECT wählen
+        Window -> Controller: makeDecision(decision)
+        Controller -> Validation: evaluateDecision(case, stage, decision)
+        Validation --> Controller: DecisionResult
+        Controller -> Round: applyResult(result)
+        Controller -> Window: display(feedbackView, result)
+        Window --> Spieler: Ergebnis und Erklärung anzeigen
+    end
+end
+
+ref over Controller, Round: Bei Zeitablauf, null Leben oder nach dem letzten Ticket\nRundenabschluss anzeigen\n(siehe Sequenzdiagramm 3)
+@enduml

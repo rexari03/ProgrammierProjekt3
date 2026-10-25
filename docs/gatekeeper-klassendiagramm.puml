@@ -3,8 +3,8 @@ title Gatekeeper - Class Diagram
 left to right direction
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
-skinparam nodesep 25
-skinparam ranksep 35
+skinparam nodesep 40
+skinparam ranksep 50
 skinparam packageStyle rectangle
 
 package "View (Presentation)" {
@@ -214,9 +214,9 @@ RoundResult "0..*" --> "1" GameStage : stage
 LeaderboardManager "1" *-- "0..*" Leaderboard : manages
 Leaderboard "1" *-- "0..*" LeaderboardEntry : contains
 
-GameWindow -[hidden]down- GameController
+GameWindow -[hidden]right- GameController
 GameController -[hidden]right- GameRound
-GameRound -[hidden]down- LeaderboardManager
+GameController -[hidden]down- LeaderboardManager
 
 note bottom of GameStage
   Stufen gemäß GUI-Prototyp: Oberliga (EASY),

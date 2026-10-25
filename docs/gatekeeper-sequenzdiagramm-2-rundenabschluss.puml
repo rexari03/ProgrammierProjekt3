@@ -1,0 +1,45 @@
+@startuml
+title Gatekeeper - Sequenzdiagramm 2: Runde abschließen und Ergebnis anzeigen
+hide footbox
+autonumber
+
+actor Spieler
+participant "GameController" as Controller
+participant "GameRound" as Round
+participant "RoundResult" as Result
+participant "LeaderboardManager" as Manager
+participant "Leaderboard" as Board
+participant "LeaderboardEntry" as Entry
+
+note over Controller, Round
+    Dieser Ablauf folgt nach dem letzten Ticket, bei null Leben
+    oder nach Ablauf des Ticket-Timers (Sequenzdiagramm 1).
+end note
+Controller -> Round: finish()
+create Result
+Round -> Result: RoundResult(totalScore, correctDecisions,\nincorrectDecisions, remainingLives)
+Round --> Controller: result
+Controller -> Controller: showScreen(RESULT)
+Controller --> Spieler: Gesamtpunkte, richtige und falsche Entscheidungen\nsowie verbleibende Leben anzeigen
+
+Controller -> Manager: isQualified(result)
+Manager --> Controller: qualified
+alt Ergebnis qualifiziert sich
+    Controller -> Controller: showScreen(LEADERBOARD_NAME_ENTRY)
+    Controller --> Spieler: Namenseingabe anzeigen
+    Spieler -> Controller: submitLeaderboardEntry(name)
+    Controller -> Manager: addEntry(name, result)
+    activate Manager
+    Manager -> Manager: getLeaderboard(result.stage)
+    Manager --> Manager: Leaderboard
+    create Entry
+    Manager -> Entry: LeaderboardEntry(name, result.totalScore)
+    Manager -> Board: addEntry(entry)
+    Board --> Manager: void
+    Manager --> Controller: void
+    deactivate Manager
+    Controller --> Spieler: Bestenlisteneintrag bestätigen
+else Ergebnis qualifiziert sich nicht
+    Controller --> Spieler: Ergebnis ohne Namenseingabe anzeigen
+end
+@enduml

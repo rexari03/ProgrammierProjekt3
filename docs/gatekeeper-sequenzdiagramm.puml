@@ -1,5 +1,5 @@
 @startuml
-title Gatekeeper - Sequenzdiagramm 1: Spielstart und Ticketkontrolle
+title Gatekeeper - Sequenzdiagramm 1: Spielablauf
 hide footbox
 autonumber
 
@@ -7,124 +7,78 @@ actor Spieler
 participant "MainMenuView" as Menu
 participant "GameController" as Controller
 participant "GameWindow" as Window
-participant "ScreenView" as View
 participant "GameRound" as Round
-participant "GameStage" as Stage
 participant "TicketTimer" as Timer
-participant "ControlCase" as Case
-participant "Ticket" as Ticket
 participant "TicketValidationService" as Validation
-participant "ValidationRule" as Rule
-participant "DecisionResult" as Decision
 
 Spieler -> Menu: startNewGame()
 Menu -> Controller: showScreen(STAGE_SELECTION)
 Controller -> Window: display(stageSelectionView)
-Window -> View: display()
-View --> Spieler: Padel-Turnier, DEL-Eishockeyspiel\noder NFL International Game anzeigen
-Spieler -> View: Spielstufe auswählen
-View -> Controller: startNewRound(stage)
+Window --> Spieler: Oberliga, Regionalliga oder Bundesliga auswählen
+Spieler -> Window: Spielstufe auswählen
+Window -> Controller: startNewRound(stage)
 create Round
 Controller -> Round: GameRound(stage)
 create Timer
 Round -> Timer: TicketTimer(stage.timeLimitPerTicketSeconds)
-note right of Stage
-    Die Stufe liefert Ticketanzahl, Zeitlimit und Validierungsregeln.
-end note
-note right of Round
-    Die Runde beginnt mit den in GameStage definierten Startwerten:
-    3 Leben, 0 Punkte und 10 Punkte je richtiger Entscheidung.
-end note
 Controller -> Round: nextControlCase()
 Round --> Controller: case (Fan und Ticket)
 Round -> Timer: reset()
 Round -> Timer: start()
 Controller -> Controller: showScreen(GAME)
 Controller -> Window: display(gameView)
-Window -> View: display()
-View --> Spieler: Fan, Ticket und Statusleiste anzeigen
+Window --> Spieler: Fan und Ticket anzeigen
 
-loop Solange Tickets vorhanden und remainingLives > 0
-    opt Spieler pausiert die laufende Kontrolle
-        Spieler -> View: Pause auswählen
-        View -> Controller: pause()
+note right of Round
+    Start: 3 Leben, 0 Punkte.
+    Richtig: +10 Punkte. Falsch: -1 Leben.
+end note
+
+loop Solange Tickets und Leben vorhanden sind
+    opt Spieler pausiert und setzt fort
+        Spieler -> Window: Pause auswählen
+        Window -> Controller: pause()
         Controller -> Round: pause()
         Round -> Timer: pause()
-        Controller -> Controller: showScreen(PAUSE)
-        Controller -> Window: display(pauseView)
-        Window -> View: display()
-        View --> Spieler: Pause anzeigen
-        Spieler -> View: Fortsetzen auswählen
-        View -> Controller: resume()
+        Spieler -> Window: Fortsetzen auswählen
+        Window -> Controller: resume()
         Controller -> Round: resume()
         Round -> Timer: resume()
-        Controller -> Controller: showScreen(GAME)
-        Controller -> Window: display(gameView)
-        Window -> View: display()
     end
 
-    opt [NFL International Game und Ticket.causesTerminalDisruption]
-        note over Round, Ticket
-            Die Störung ist eine rein visuelle Spielsimulation.
+    opt [Bundesliga und Ticket verursacht Terminalstörung]
+        note over Controller, Window
+            Rein visuelle Spielsimulation.
         end note
         Controller -> Controller: showScreen(TERMINAL_DISRUPTION)
         Controller -> Window: display(terminalDisruptionView)
-        Window -> View: display()
-        View --> Spieler: Wiederherstellungsaktion anzeigen
-        Spieler -> View: Terminal wiederherstellen auswählen
-        View -> Controller: restoreTerminal()
+        Window --> Spieler: Wiederherstellungsaktion anzeigen
+        Spieler -> Window: Terminal wiederherstellen
+        Window -> Controller: restoreTerminal()
         Controller -> Round: restoreTerminal()
         Controller -> Controller: showScreen(GAME)
         Controller -> Window: display(gameView)
-        Window -> View: display()
-        View --> Spieler: Dieselbe Ticketkontrolle fortsetzen
     end
 
     Controller -> Round: hasTimerExpired()
     Round -> Timer: hasExpired()
     Timer --> Round: expired
     Round --> Controller: expired
-    alt Timer ist abgelaufen
-        break Zeit abgelaufen: Spielrunde beenden
-            note right of Controller
-                Die Runde endet ohne Ticketentscheidung und ohne
-                zusätzliche Punkte- oder Lebensänderung.
-            end note
+    alt Zeit abgelaufen
+        break Runde beenden ohne Ticketwertung
         end
-    else Zeit ist nicht abgelaufen
-        Spieler -> View: ADMIT oder REJECT auswählen
-        View -> Controller: makeDecision(decision)
+    else Zeit läuft
+        Spieler -> Window: ADMIT oder REJECT wählen
+        Window -> Controller: makeDecision(decision)
         Controller -> Validation: evaluateDecision(case, stage, decision)
-        activate Validation
-        loop Für jede zur GameStage gehörende ValidationRule
-            Validation -> Ticket: getFeature(rule.type)
-            Ticket --> Validation: TicketFeature
-            Validation -> Rule: validate(feature)
-            Rule --> Validation: featureIsValid
-        end
-        create Decision
-        Validation -> Decision: DecisionResult(decisionCorrect,\ncorrectDecision, explanation, scoreChange, livesChange)
-        Validation --> Controller: result
-        deactivate Validation
+        Validation --> Controller: DecisionResult
         Controller -> Round: applyResult(result)
-        Controller --> View: result
-        note right of Round
-            applyResult aktualisiert Punktestand und Leben:
-            richtig: +10 Punkte; falsch: ein Leben weniger.
-        end note
-        alt result.decisionCorrect
-            Controller -> Controller: showScreen(FEEDBACK)
-            Controller -> Window: display(feedbackView)
-            Window -> View: display()
-            View --> Spieler: Richtige Entscheidung und Erklärung anzeigen
-        else Falsche Entscheidung
-            Controller -> Controller: showScreen(FEEDBACK)
-            Controller -> Window: display(feedbackView)
-            Window -> View: display()
-            View --> Spieler: Falsche Entscheidung, richtige Lösung und Erklärung anzeigen
-        end
+        Controller --> Window: result
+        Controller -> Controller: showScreen(FEEDBACK)
+        Controller -> Window: display(feedbackView)
+        Window --> Spieler: Entscheidung und Erklärung anzeigen
 
-        opt Weitere Tickets vorhanden und remainingLives > 0
+        opt Weitere Tickets und Leben vorhanden
             Controller -> Controller: goToNextTicket()
             Controller -> Round: nextControlCase()
             Round --> Controller: case
@@ -132,8 +86,6 @@ loop Solange Tickets vorhanden und remainingLives > 0
             Round -> Timer: start()
             Controller -> Controller: showScreen(GAME)
             Controller -> Window: display(gameView)
-            Window -> View: display()
-            View --> Spieler: Nächsten Fan und Ticket anzeigen
         end
     end
 end

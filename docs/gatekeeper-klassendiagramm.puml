@@ -219,8 +219,8 @@ GameController -[hidden]right- GameRound
 GameRound -[hidden]down- LeaderboardManager
 
 note bottom of GameStage
-  Stufen: Padel-Turnier (EASY), DEL-Eishockeyspiel (MEDIUM)
-  und NFL International Game (HARD).
+  Stufen gemäß GUI-Prototyp: Oberliga (EASY),
+  Regionalliga (MEDIUM) und Bundesliga (HARD).
   Ticketanzahl, Zeitlimits je Stufe, Bestenlistenqualifikation
   und dauerhafte Bestenlistenspeicherung bleiben festzulegen.
 end note

@@ -1,89 +1,42 @@
 @startuml
-title Gatekeeper - Sequenzdiagramm 1: Ticketkontrolle
+title Gatekeeper - Sequenzdiagramm 1: Hauptmenü, Einstellungen und Spielstart
 hide footbox
 autonumber
 
 actor Spieler
-participant "MainMenuView" as Menu
-participant "GameController" as Controller
 participant "GameWindow" as Window
+participant "MainMenuView" as Menu
+participant "SettingsView" as Settings
+participant "GameController" as Controller
+participant "SoundManager" as Sound
 participant "GameRound" as Round
-participant "TicketTimer" as Timer
-participant "TicketValidationService" as Validation
+
+Controller -> Window: display(mainMenuView)
+Window --> Spieler: Hauptmenü anzeigen
+
+opt Ton einstellen
+    Spieler -> Menu: openSettings()
+    Menu -> Controller: openSettings()
+    Controller -> Window: display(settingsView)
+    Window --> Spieler: Einstellungen anzeigen
+    Spieler -> Settings: toggleSound()
+    Settings -> Controller: toggleSound()
+    Controller -> Sound: toggle()
+    Sound --> Controller: soundEnabled
+    Controller --> Settings: Einstellung aktualisieren
+    Spieler -> Settings: goBack()
+    Settings -> Controller: showScreen(MAIN_MENU)
+    Controller -> Window: display(mainMenuView)
+end
 
 Spieler -> Menu: startNewGame()
 Menu -> Controller: showScreen(STAGE_SELECTION)
 Controller -> Window: display(stageSelectionView)
-Window --> Spieler: Oberliga, Regionalliga oder Bundesliga auswählen
-Spieler -> Window: Spielstufe auswählen
+Window --> Spieler: Spielstufe auswählen
+Spieler -> Window: Spielstufe wählen
 Window -> Controller: startNewRound(stage)
 create Round
 Controller -> Round: GameRound(stage)
-create Timer
-Round -> Timer: TicketTimer(stage.timeLimitPerTicketSeconds)
-Controller -> Round: nextControlCase()
-Round --> Controller: case (Fan und Ticket)
-Round -> Timer: reset()
-Round -> Timer: start()
-Controller -> Controller: showScreen(GAME)
 Controller -> Window: display(gameView)
-Window --> Spieler: Fan und Ticket anzeigen
-
-note right of Round
-    Start: 3 Leben, 0 Punkte.
-    Richtig: +10 Punkte. Falsch: -1 Leben.
-end note
-
-loop Für jedes Ticket, solange Leben vorhanden sind
-    opt Spieler pausiert und setzt fort
-        Spieler -> Window: Pause auswählen
-        Window -> Controller: pause()
-        Controller -> Round: pause()
-        Round -> Timer: pause()
-        Spieler -> Window: Fortsetzen auswählen
-        Window -> Controller: resume()
-        Controller -> Round: resume()
-        Round -> Timer: resume()
-    end
-
-    opt Ticket löst eine simulierte Störung aus
-        ref over Spieler, Controller: Störung behandeln\n(siehe gatekeeper-sequenzdiagramm-2-terminalstoerung.puml)
-    end
-
-    Controller -> Round: hasTimerExpired()
-    Round -> Timer: hasExpired()
-    Timer --> Round: expired
-    Round --> Controller: expired
-    alt Ticket-Zeit abgelaufen
-        break Keine Ticketwertung
-            note over Controller, Round
-                Zeitüberschreitung beendet die Runde.
-                Weiter mit Sequenzdiagramm 3.
-            end note
-        end
-    else Ticket-Zeit läuft
-        Spieler -> Window: ADMIT oder REJECT wählen
-        Window -> Controller: makeDecision(decision)
-        Controller -> Validation: evaluateDecision(case, stage, decision)
-        Validation --> Controller: DecisionResult
-        Controller -> Round: applyResult(result)
-        Controller --> Window: result
-        Controller -> Controller: showScreen(FEEDBACK)
-        Controller -> Window: display(feedbackView)
-        Window --> Spieler: Entscheidung und Erklärung anzeigen
-
-        opt Weitere Tickets und Leben vorhanden
-            Controller -> Controller: goToNextTicket()
-            Controller -> Round: nextControlCase()
-            Round --> Controller: case
-            Round -> Timer: reset()
-            Round -> Timer: start()
-            Controller -> Controller: showScreen(GAME)
-            Controller -> Window: display(gameView)
-            Window --> Spieler: Nächstes Ticket anzeigen
-        end
-    end
-end
-
-ref over Controller, Round: Bei Zeitablauf, null Leben oder nach dem letzten Ticket\nErgebnis anzeigen\n(siehe gatekeeper-sequenzdiagramm-3-rundenabschluss.puml)
+Window --> Spieler: Spielansicht anzeigen
 @enduml

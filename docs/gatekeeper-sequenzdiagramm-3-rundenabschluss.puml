@@ -1,5 +1,5 @@
 @startuml
-title Gatekeeper - Sequenzdiagramm 3: Rundenabschluss und Ergebnis
+title Gatekeeper - Sequenzdiagramm 3: Spielende und Leaderboard
 hide footbox
 autonumber
 
@@ -14,7 +14,7 @@ note over Controller, Window
     Einstieg nach dem letzten Ticket, bei null Leben
     oder nach abgelaufener Ticketzeit.
     Bei Zeitablauf wird das Ticket nicht gewertet.
-    (Sequenzdiagramm 1)
+    (Sequenzdiagramm 2)
 end note
 
 Controller -> Round: finish()
@@ -38,8 +38,13 @@ alt Ergebnis qualifiziert sich
     Window --> Spieler: Bestenlisteneintrag wurde gespeichert
 else Ergebnis qualifiziert sich nicht
     note over Controller, Window
-        Die Ergebnisansicht bleibt geöffnet.
-        Es wird kein Name abgefragt und kein Eintrag gespeichert.
+        Es wird kein Name abgefragt
+        und kein Eintrag gespeichert.
     end note
 end
+
+Controller -> Manager: getLeaderboard(result.stage)
+Manager --> Controller: leaderboard
+Controller -> Window: display(leaderboardView, leaderboard)
+Window --> Spieler: Bestenliste anzeigen
 @enduml

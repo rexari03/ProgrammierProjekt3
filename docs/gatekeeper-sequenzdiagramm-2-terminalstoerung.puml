@@ -1,0 +1,41 @@
+@startuml
+title Gatekeeper - Sequenzdiagramm 2: Simulierte Terminalstörung
+hide footbox
+autonumber
+
+actor Spieler
+participant "GameController" as Controller
+participant "GameRound" as Round
+participant "GameWindow" as Window
+
+ref over Spieler, Controller: Auslöser ist ein präpariertes Ticket\nim Kontrollablauf (Sequenzdiagramm 1)
+
+Controller -> Controller: showScreen(TERMINAL_DISRUPTION)
+Controller -> Window: display(terminalDisruptionView)
+Window --> Spieler: Störungsbildschirm mit Wiederherstellungsaktion anzeigen
+
+note over Spieler, Window
+    Die Störung ist rein visuell und simuliert.
+    Sie verändert weder das Betriebssystem noch den Rechner.
+    Die Oberfläche erklärt die Wiederherstellung und zeigt
+    bei Bedarf eine Tastenkombination als Alternative.
+end note
+
+Spieler -> Window: Wiederherstellen auswählen oder Tastenkombination drücken
+Window -> Controller: restoreTerminal()
+Controller -> Round: restoreTerminal()
+
+Controller -> Controller: showScreen(FEEDBACK)
+Controller -> Window: display(feedbackView)
+Window --> Spieler: Wiederherstellung bestätigen
+
+Controller -> Controller: showScreen(GAME)
+Controller -> Window: display(gameView)
+Window --> Spieler: Ticketkontrolle fortsetzen
+
+note over Controller, Round
+    Danach wird der reguläre Ablauf fortgesetzt.
+    Eine abgelaufene Ticketzeit beendet die Runde ohne Ticketwertung.
+    (Sequenzdiagramme 1 und 3)
+end note
+@enduml

@@ -1,5 +1,5 @@
 @startuml
-title Gatekeeper - Sequenzdiagramm 1: Spielablauf
+title Gatekeeper - Sequenzdiagramm 1: Ticketkontrolle
 hide footbox
 autonumber
 
@@ -34,7 +34,7 @@ note right of Round
     Richtig: +10 Punkte. Falsch: -1 Leben.
 end note
 
-loop Solange Tickets und Leben vorhanden sind
+loop Für jedes Ticket, solange Leben vorhanden sind
     opt Spieler pausiert und setzt fort
         Spieler -> Window: Pause auswählen
         Window -> Controller: pause()
@@ -46,28 +46,22 @@ loop Solange Tickets und Leben vorhanden sind
         Round -> Timer: resume()
     end
 
-    opt [Bundesliga und Ticket verursacht Terminalstörung]
-        note over Controller, Window
-            Rein visuelle Spielsimulation.
-        end note
-        Controller -> Controller: showScreen(TERMINAL_DISRUPTION)
-        Controller -> Window: display(terminalDisruptionView)
-        Window --> Spieler: Wiederherstellungsaktion anzeigen
-        Spieler -> Window: Terminal wiederherstellen
-        Window -> Controller: restoreTerminal()
-        Controller -> Round: restoreTerminal()
-        Controller -> Controller: showScreen(GAME)
-        Controller -> Window: display(gameView)
+    opt Ticket löst eine simulierte Störung aus
+        ref over Spieler, Controller: Störung behandeln\n(siehe gatekeeper-sequenzdiagramm-2-terminalstoerung.puml)
     end
 
     Controller -> Round: hasTimerExpired()
     Round -> Timer: hasExpired()
     Timer --> Round: expired
     Round --> Controller: expired
-    alt Zeit abgelaufen
-        break Runde beenden ohne Ticketwertung
+    alt Ticket-Zeit abgelaufen
+        break Keine Ticketwertung
+            note over Controller, Round
+                Zeitüberschreitung beendet die Runde.
+                Weiter mit Sequenzdiagramm 3.
+            end note
         end
-    else Zeit läuft
+    else Ticket-Zeit läuft
         Spieler -> Window: ADMIT oder REJECT wählen
         Window -> Controller: makeDecision(decision)
         Controller -> Validation: evaluateDecision(case, stage, decision)
@@ -86,9 +80,10 @@ loop Solange Tickets und Leben vorhanden sind
             Round -> Timer: start()
             Controller -> Controller: showScreen(GAME)
             Controller -> Window: display(gameView)
+            Window --> Spieler: Nächstes Ticket anzeigen
         end
     end
 end
 
-ref over Controller, Round : Bei Zeitablauf, null Leben oder nach dem letzten Ticket\nRunde abschließen und Ergebnis anzeigen\n(siehe gatekeeper-sequenzdiagramm-2-rundenabschluss.puml)
+ref over Controller, Round: Bei Zeitablauf, null Leben oder nach dem letzten Ticket\nErgebnis anzeigen\n(siehe gatekeeper-sequenzdiagramm-3-rundenabschluss.puml)
 @enduml

@@ -7,6 +7,8 @@ actor Spieler
 participant "MainMenuView" as Menu
 participant "SettingsView" as Settings
 participant "GameController" as Controller
+participant "GameWindow" as Window
+participant "ScreenView" as View
 participant "SoundManager" as Sound
 participant "LeaderboardManager" as Manager
 participant "Leaderboard" as Board
@@ -14,29 +16,45 @@ participant "Leaderboard" as Board
 alt Regeln ansehen
     Spieler -> Menu: openRules()
     Menu -> Controller: showScreen(RULES)
-    Controller --> Spieler: Spielregeln anzeigen
+    Controller -> Window: display(rulesView)
+    Window -> View: display()
+    View --> Spieler: Spielregeln anzeigen
 else Soundeinstellung ändern
     Spieler -> Menu: openSettings()
     Menu -> Controller: openSettings()
     Controller -> Controller: showScreen(SETTINGS)
+    Controller -> Window: display(Settings)
+    Window -> Settings: display()
+    Settings --> Spieler: Tonoption anzeigen
     Spieler -> Settings: toggleSound()
     Settings -> Controller: toggleSound()
     Controller -> Sound: toggle()
     Sound --> Controller: soundEnabled
-    Controller --> Spieler: Tonstatus anzeigen
+    Controller --> Settings: soundEnabled
+    Settings --> Spieler: Tonstatus anzeigen
     opt Zurück zum Hauptmenü
         Spieler -> Settings: goBack()
         Settings -> Controller: showScreen(MAIN_MENU)
+        Controller -> Window: display(Menu)
+        Window -> Menu: display()
     end
 else Bestenliste ansehen
     Spieler -> Menu: openLeaderboard()
-    Menu -> Controller: openLeaderboard(stage)
+    Menu -> Controller: showScreen(STAGE_SELECTION)
+    Controller -> Window: display(stageSelectionView)
+    Window -> View: display()
+    View --> Spieler: Stufe für Bestenliste auswählen
+    Spieler -> View: Spielstufe auswählen
+    View -> Controller: openLeaderboard(stage)
     Controller -> Manager: getLeaderboard(stage)
     Manager --> Controller: Leaderboard
     Controller -> Board: getSortedEntries()
     Board --> Controller: sortierte LeaderboardEntry-Liste
     Controller -> Controller: showScreen(LEADERBOARD)
-    Controller --> Spieler: Rang, Name und Punktzahl anzeigen
+    Controller --> View: sortierte Einträge
+    Controller -> Window: display(leaderboardView)
+    Window -> View: display()
+    View --> Spieler: Rang, Name und Punktzahl anzeigen
 else Spiel beenden
     Spieler -> Menu: quitGame()
     Menu -> Controller: quitGame()
@@ -44,7 +62,6 @@ else Spiel beenden
 end
 
 note over Controller, Settings
-    GameWindow zeigt jeweils das durch ScreenType bestimmte ScreenView an.
-    SoundManager definiert im Klassendiagramm nur toggle(), keine Wiedergabeoperation.
+    GameWindow zeigt das von GameController ausgewählte ScreenView an.
 end note
 @enduml

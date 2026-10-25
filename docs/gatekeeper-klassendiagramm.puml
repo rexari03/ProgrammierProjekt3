@@ -8,7 +8,9 @@ skinparam ranksep 35
 skinparam packageStyle rectangle
 
 package "View (Presentation)" {
-class GameWindow <<JFrame>> <<boundary>>
+class GameWindow <<JFrame>> <<boundary>> {
+    +display(view: ScreenView) : void
+}
 
 abstract class ScreenView <<JPanel>> <<boundary>> {
     +display() : void
@@ -50,6 +52,7 @@ class GameController <<control>> {
     +startNewRound(stage: GameStage) : void
     +makeDecision(decision: AdmissionDecision) : DecisionResult
     +goToNextTicket() : void
+    +toggleSound() : boolean
     +pause() : void
     +resume() : void
     +restoreTerminal() : void
@@ -57,7 +60,6 @@ class GameController <<control>> {
     +openSettings() : void
     +openLeaderboard(stage: GameStage) : void
     +submitLeaderboardEntry(name: String) : void
-    +toggleSound() : void
     +quitGame() : void
 }
 }
@@ -72,6 +74,7 @@ class GameRound {
     -incorrectDecisions : int
     +applyResult(result: DecisionResult) : void
     +nextControlCase() : ControlCase
+    +hasTimerExpired() : boolean
     +pause() : void
     +resume() : void
     +restoreTerminal() : void
@@ -203,10 +206,11 @@ GameController "1" --> "0..1" GameRound : controls
 GameWindow "1" -- "1" GameController
 MainMenuView ..> GameController
 SettingsView ..> GameController
+GameController ..> ScreenView : selects and updates
 GameController ..> TicketValidationService : validates decisions
 GameController ..> LeaderboardManager : records results
 GameController ..> SoundManager : controls sound
-RoundResult "0..*" --> "1" GameStage : belongs to
+RoundResult "0..*" --> "1" GameStage : stage
 LeaderboardManager "1" *-- "0..*" Leaderboard : manages
 Leaderboard "1" *-- "0..*" LeaderboardEntry : contains
 
@@ -215,10 +219,10 @@ GameController -[hidden]right- GameRound
 GameRound -[hidden]down- LeaderboardManager
 
 note bottom of GameStage
-  Stage names conflict: Use Case lists Padel/DEL/NFL,
-  while the GUI lists Oberliga/Regionalliga/Bundesliga.
-  Round size, timer and timeout behavior, qualification,
-  and persistent leaderboard storage remain undecided.
+  Stufen: Padel-Turnier (EASY), DEL-Eishockeyspiel (MEDIUM)
+  und NFL International Game (HARD).
+  Ticketanzahl, Zeitlimits je Stufe, Bestenlistenqualifikation
+  und dauerhafte Bestenlistenspeicherung bleiben festzulegen.
 end note
 
 note right of SettingsView

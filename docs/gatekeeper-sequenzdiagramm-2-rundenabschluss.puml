@@ -6,6 +6,8 @@ autonumber
 actor Spieler
 participant "GameController" as Controller
 participant "GameRound" as Round
+participant "GameWindow" as Window
+participant "ScreenView" as View
 participant "RoundResult" as Result
 participant "LeaderboardManager" as Manager
 participant "Leaderboard" as Board
@@ -17,17 +19,23 @@ note over Controller, Round
 end note
 Controller -> Round: finish()
 create Result
-Round -> Result: RoundResult(totalScore, correctDecisions,\nincorrectDecisions, remainingLives)
+Round -> Result: RoundResult(totalScore, correctDecisions,\nincorrectDecisions, remainingLives, stage)
 Round --> Controller: result
 Controller -> Controller: showScreen(RESULT)
-Controller --> Spieler: Gesamtpunkte, richtige und falsche Entscheidungen\nsowie verbleibende Leben anzeigen
+Controller --> View: result
+Controller -> Window: display(resultView)
+Window -> View: display()
+View --> Spieler: Gesamtpunkte, richtige und falsche Entscheidungen\nsowie verbleibende Leben anzeigen
 
 Controller -> Manager: isQualified(result)
 Manager --> Controller: qualified
 alt Ergebnis qualifiziert sich
     Controller -> Controller: showScreen(LEADERBOARD_NAME_ENTRY)
-    Controller --> Spieler: Namenseingabe anzeigen
-    Spieler -> Controller: submitLeaderboardEntry(name)
+    Controller -> Window: display(nameEntryView)
+    Window -> View: display()
+    View --> Spieler: Namenseingabe anzeigen
+    Spieler -> View: Namen eingeben
+    View -> Controller: submitLeaderboardEntry(name)
     Controller -> Manager: addEntry(name, result)
     activate Manager
     Manager -> Manager: getLeaderboard(result.stage)
@@ -38,8 +46,9 @@ alt Ergebnis qualifiziert sich
     Board --> Manager: void
     Manager --> Controller: void
     deactivate Manager
-    Controller --> Spieler: Bestenlisteneintrag bestätigen
+    Controller --> View: Bestenlisteneintrag bestätigt
+    View --> Spieler: Bestenlisteneintrag bestätigen
 else Ergebnis qualifiziert sich nicht
-    Controller --> Spieler: Ergebnis ohne Namenseingabe anzeigen
+    View --> Spieler: Ergebnis ohne Namenseingabe anzeigen
 end
 @enduml

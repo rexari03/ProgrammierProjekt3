@@ -39,6 +39,9 @@
 \cfoot{Seite \thepage\ von \pageref{LastPage}}
 \setlength{\headheight}{15pt}
 \setlength{\tabcolsep}{3pt}
+\setlength{\LTpre}{3pt}
+\setlength{\LTpost}{3pt}
+\renewcommand{\arraystretch}{0.96}
 \emergencystretch=1em
 
 \newcommand{\projektname}{Gatekeeper}
@@ -89,8 +92,8 @@
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
+\setcounter{tocdepth}{1}
 \tableofcontents
-\newpage
 
 \section{Projekt auf einen Blick}
 
@@ -116,14 +119,6 @@
     drei Leben, Feedback, eine simulierte Terminalstörung in der Bundesliga,
     Sound, Ergebnisanzeige, lokale Top-10-Bestenlisten und die Rückkehr aus
     Gatekeeper zum darkIT-Menü. \\
-    Nicht-Ziele &
-    Kein echter Systemeingriff oder Systemabsturz, kein Online- oder
-    Mehrspielermodus, keine serverbasierte Bestenliste und keine Anbindung
-    echter Scanner oder Ticketsysteme. \\
-    Technik &
-    Java 21, Swing und JUnit 5. Gatekeeper wird als JPanel in darkIT
-    eingebunden und folgt dem gemeinsamen Look-and-Feel des Teams. Für lokale
-    Tests dient ein eigenes JFrame. Das finale JAR bleibt unter 100 MB. \\
     Zeitraum &
     Geplanter Start am 02.11.2026 und bestätigte Abgabe am 22.12.2026. Die
     feste Kapazität beträgt 14 Stunden pro Woche und insgesamt etwa 102 Stunden.
@@ -136,7 +131,7 @@
     \bottomrule
 \end{longtable}
 
-\section{Ausgangslage, Ziel und Zielgruppe}
+\section{Ausgangslage und Projektziel}
 
 \subsection{Ausgangslage}
 
@@ -160,24 +155,6 @@ Nach dem Spiel kehrt Gatekeeper über einen Runnable zurück zum darkIT-Menü.
 GUI und Spiellogik bleiben getrennt, sodass sich die Logik mit JUnit 5 ohne
 geöffnete Oberfläche testen lässt.
 
-\subsection{Zielgruppe und Nutzungsszenario}
-
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Spielende:} Kinder und Jugendliche von 6 bis 14 Jahren.
-    \item \textbf{Gerät:} Desktop-PC oder Laptop mit Maus und Tastatur.
-    \item \textbf{Nutzung:} einzelne kurze Runden, die mehrere
-    Ticketkontrollen umfassen.
-    \item \textbf{Vorkenntnisse:} keine besonderen IT-Kenntnisse erforderlich.
-\end{itemize}
-
-Beispiel: Alex öffnet darkIT, startet Gatekeeper und wählt die Oberliga.
-Am Kontrollterminal vergleicht Alex Eventname, Datum und Barcode mit den Regeln
-und lässt gültige Tickets ein, während fehlerhafte Tickets abgewiesen werden.
-Später prüft Alex in der Bundesliga zusätzlich Absender, URL und
-Sicherheitsmerkmale. Als ein präparierter QR-Code eine simulierte Störung
-auslöst, stellt Alex das Terminal wieder her und sieht am Rundenende Punktzahl
-und Bestenliste.
-
 \section{Umfang und Prioritäten}
 
 F1 bis F14 bilden den verbindlichen Mindestumfang. F15 ist die einzige
@@ -185,72 +162,52 @@ optionale Erweiterung und wird nur nach Abschluss und Test aller Muss-Funktionen
 aus der verbleibenden Zeitreserve umgesetzt.
 
 \begin{small}
-\begin{longtable}{P{0.07\textwidth} P{0.25\textwidth} P{0.09\textwidth} P{0.35\textwidth} P{0.16\textwidth}}
+\begin{longtable}{P{0.07\textwidth} P{0.25\textwidth} P{0.09\textwidth} P{0.51\textwidth}}
     \toprule
     \textbf{ID} & \textbf{Funktion} & \textbf{Prio.} &
-    \textbf{Ergebnis} & \textbf{Herkunft} \\
+    \textbf{Umfang und Ergebnis} \\
     \midrule
     \endhead
     F1 & Hauptmenü und Stufenauswahl & Muss &
-    Neue Runde starten und Oberliga, Regionalliga oder Bundesliga auswählen. &
-    GUI-Konzept \\
+    Neue Runde starten und Oberliga, Regionalliga oder Bundesliga auswählen. \\
     F2 & Regeln und Spielziel anzeigen & Muss &
-    Prüfmerkmale, Entscheidungen, Zeit und Leben verständlich erklären. &
-    UC Regeln \\
+    Prüfmerkmale, Entscheidungen, Zeit und Leben verständlich erklären. \\
     F3 & Fan- und Ticketansicht & Muss &
-    Fan, Ticket und für die Stufe relevante Merkmale lesbar anzeigen. &
-    GUI-Konzept \\
+    Fan, Ticket und relevante Merkmale lesbar anzeigen. \\
     F4 & Ticketmerkmale prüfen & Muss &
     Event, Datum und Barcode prüfen. In höheren Stufen zusätzlich Absender,
-    URL und Sicherheitsmerkmale berücksichtigen. &
-    Spielkonzept \\
+    URL und Sicherheitsmerkmale berücksichtigen. \\
     F5 & Einlassentscheidung & Muss &
-    \glqq Einlass gewähren\grqq{} oder \glqq Abweisen\grqq{} auslösen und anhand des
-    Kontrollfalls bewerten. &
-    UC Kontrolle \\
+    Einlass gewähren oder abweisen. Das Spiel bewertet die Entscheidung anhand
+    des Kontrollfalls. \\
     F6 & Punkte, Leben und Timer & Muss &
-    Drei Leben und zehn Punkte je richtiger Entscheidung. Eine falsche
-    Entscheidung oder ein Timeout zieht ein Leben ab. Zeitlimits: 30/20/15
-    Sekunden je Ticket in Oberliga/Regionalliga/Bundesliga. &
-    Spielkonzept \\
+    Drei Leben und zehn Punkte pro richtiger Entscheidung. Fehler und Timeouts
+    kosten ein Leben. Timer: 30, 20 und 15 Sekunden pro Ticket. \\
     F7 & Feedback nach Kontrolle & Muss &
-    Richtige Lösung und ausschlaggebendes Merkmal kurz erklären. &
-    GUI-Konzept \\
+    Richtige Lösung und wichtigstes Merkmal kurz erklären. \\
     F8 & Pause und Fortsetzen & Muss &
-    Runde und Timer pausieren und anschließend fortsetzen. &
-    UC Pause/Fortsetzen \\
+    Runde und Timer pausieren und fortsetzen. \\
     F9 & Terminalstörung und Wiederherstellung & Muss &
     Einmal pro Runde tritt in der Bundesliga eine rein visuelle Störung auf.
-    Die Schaltfläche öffnet die angezeigte Tastensequenz. Für die drei Schritte
-    sind 2, 3 und 4 Tasten in 6, 4 und 3 Sekunden einzugeben. Ein Fehler kostet
-    ein Leben und wiederholt denselben Schritt. Bei 0 Leben endet die Runde. &
-    UC Wiederherstellung \\
+    Drei angezeigte Tastensequenzen mit 2, 3 und 4 Tasten sind in 6, 4 und
+    3 Sekunden einzugeben. Fehler kosten ein Leben und wiederholen den Schritt. \\
     F10 & Ergebnis und Bestenliste & Muss &
-    Ergebnis anzeigen und die Top 10 je Stufe lokal speichern. Den Namen nur
-    abfragen, wenn das Ergebnis einen Top-10-Platz erreicht. &
-    UC Ergebnis/Bestenliste/Name \\
+    Ergebnis anzeigen und die Top 10 je Stufe lokal speichern. Namen nur bei
+    einem Top-10-Ergebnis abfragen. \\
     F11 & Sound und Stummschaltung & Muss &
-    Stadionatmosphäre, Bestätigungs- und Fehlerton abspielen und die Möglichkeit
-    zum Abschalten bieten. &
-    Spiel-/GUI-Konzept \\
+    Stadionatmosphäre und Rückmeldetöne abspielen. Sound lässt sich abschalten. \\
     F12 & Drei abgestufte Szenarien & Muss &
-    Die Oberliga umfasst 5 Fälle, die Regionalliga 10 Fälle und die Bundesliga
-    15 Fälle. Die Prüfanforderungen steigen von Stufe zu Stufe. &
-    Spielkonzept \\
+    Oberliga mit 5 Fällen, Regionalliga mit 10 Fällen und Bundesliga mit
+    15 Fällen. Die Prüfanforderungen steigen pro Stufe. \\
     F13 & Bedienung mit Maus und Tastatur & Muss &
-    Zentrale Aktionen erreichbar und Texte/Symbole nicht nur über Farben
-    verständlich machen. &
-    GUI-Konzept \\
+    Zentrale Aktionen mit Maus und Tastatur bedienen. Hinweise werden nicht
+    allein durch Farben vermittelt. \\
     F14 & Wiederholtes Starten & Muss &
-    Gatekeeper lässt sich mehrfach aus darkIT starten. Nach dem Durchlauf
-    kehren die Spielenden zum darkIT-Menü zurück und jede Runde beginnt mit
-    einem frischen Zustand. &
-    Qualitätsziel \\
+    Gatekeeper mehrfach aus darkIT starten. Nach dem Durchlauf zum Menü
+    zurückkehren und jede Runde mit frischem Zustand beginnen. \\
     F15 & Kleine visuelle Effekte & Kann &
-    Einfache Treffer- oder Übergangseffekte ergänzen das Spiel, wenn nach
-    Abschluss und Test aller Muss-Funktionen mindestens 2,2 Stunden Reserve
-    bleiben. &
-    Eigene Erweiterung \\
+    Einfache Treffer- oder Übergangseffekte erst nach Abschluss aller Muss-
+    Funktionen und nur mit mindestens 2,2 Stunden Reserve. \\
     \bottomrule
 \end{longtable}
 \end{small}
@@ -260,19 +217,12 @@ aus der verbleibenden Zeitreserve umgesetzt.
 \begin{itemize}[leftmargin=*]
     \item Die Oberfläche bleibt auch bei unterschiedlichen Fenstergrößen
     verständlich, und Ticketangaben sowie Entscheidungsschaltflächen sind gut
-    lesbar.
-    \item Farbe ist nicht der einzige Informationsträger, denn Rückmeldungen
-    enthalten zusätzlich Text oder Symbole.
+    lesbar. Rückmeldungen enthalten Text oder Symbole und verlassen sich nicht
+    allein auf Farben.
     \item Eingaben werden ohne spürbare Verzögerung verarbeitet, während die
     Spiellogik unabhängig von Swing-Komponenten bleibt.
     \item Fehler bei Sound oder lokal gespeicherten Bestenlisten dürfen die
     laufende Runde nicht zum Absturz bringen.
-    \item Die integrierte Oberfläche verwendet das gemeinsame Look-and-Feel
-    des Teams.
-    \item Die Größe des finalen JAR bleibt unter 100 MB.
-    \item Der geforderte Umfang von mindestens 1.000 Zeilen eigenem Code wird
-    durch eine sinnvolle Aufteilung in GUI, Spiellogik und Verwaltungsdienste
-    erreicht, nicht durch künstliche Wiederholungen.
     \item Onlinefunktionen, Datenbank, Mehrspieler, echte Ticketprüfung,
     echte Systemänderungen und zusätzliche Spielstufen sind nicht Teil des
     Mindestumfangs.
@@ -325,66 +275,60 @@ Abhängigkeiten zeigen die jeweiligen Voraussetzungen. Dokumentation und
 Testvorbereitung laufen parallel.
 
 \begin{small}
-\begin{longtable}{P{0.06\textwidth} P{0.38\textwidth} >{\centering\arraybackslash}P{0.055\textwidth} >{\centering\arraybackslash}P{0.055\textwidth} >{\centering\arraybackslash}P{0.055\textwidth} >{\centering\arraybackslash}P{0.055\textwidth} P{0.16\textwidth}}
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{P{0.06\textwidth} P{0.52\textwidth} >{\centering\arraybackslash}P{0.20\textwidth} P{0.14\textwidth}}
     \toprule
-    \textbf{AP} & \textbf{Arbeitspaket und Ergebnis} & \textbf{O} &
-    \textbf{M} & \textbf{P} & \textbf{E} & \textbf{Abhängigkeit} \\
+    \textbf{AP} & \textbf{Arbeitspaket und Ergebnis} & \textbf{O/M/P/E (h)} &
+    \textbf{Vorgänger} \\
     \midrule
     \endhead
-    AP1 & Projektstruktur, Git, lokales JFrame-Testfenster und
-    JUnit-5-Testprojekt einrichten. &
-    2 & 3 & 5 & 3,2 & keine \\
-    AP2 & Frei nutzbare Ticketgrafiken, Hintergründe und Sounds auswählen und
-    Quellen sowie Lizenzen notieren. &
-    2 & 3 & 5 & 3,2 & keine \\
-    AP3 & Modell für Spielstufen, Fans, Kontrollfälle, Tickets, Merkmale und
-    Validierungsregeln festlegen. &
-    3 & 5 & 8 & 5,2 & AP1 \\
-    AP4 & Ticketprüfung, Entscheidungen, Punkte, Leben, Rundenzustände und
-    Timer implementieren. &
-    5 & 8 & 13 & 8,3 & AP3 \\
-    AP5 & Logik mit Unit-Tests für gültige und ungültige Tickets, Entscheidungen,
-    Leben, Zeit und Rundenende absichern. &
-    3 & 5 & 8 & 5,2 & AP4 \\
-    AP6 & Swing-Panels und Navigation für Hauptmenü, Stufenauswahl, Regeln,
-    Pause und Ergebnis anlegen. &
-    3 & 5 & 8 & 5,2 & AP1 \\
-    AP7 & Fan- und Ticketansicht, Statusanzeige sowie Schaltflächen für
-    Einlassentscheidung umsetzen. &
-    4 & 7 & 12 & 7,3 & AP3, AP6 \\
-    AP8 & Spielablauf mit Ticketwechsel, Zeit, Punktestand, Leben und
-    Rückmeldung an GUI und Logik anbinden. &
-    4 & 7 & 12 & 7,3 & AP4, AP5, AP7 \\
-    AP9 & Bundesliga-Störung und dreistufige, zeitbegrenzte Tastensequenz mit
-    Schaltfläche, Lebenabzug und Wiederholung umsetzen. &
-    2 & 4 & 7 & 4,2 & AP7, AP8 \\
-    AP10 & Soundverwaltung für Atmosphäre und Rückmeldungen mit
-    Ein-/Ausschalter integrieren. &
-    2 & 3 & 6 & 3,3 & AP2, AP8 \\
-    AP11 & Top-10-Bestenliste je Stufe, Namenserfassung und Speicherung in
-    einer lokalen Datei implementieren. &
-    3 & 5 & 9 & 5,3 & AP6, AP8 \\
-    AP12 & 5, 10 und 15 Kontrollfälle sowie Timer mit 30, 20 und 15 Sekunden
-    umsetzen. Zeitwerte mit GUI-Tests auf Spielbarkeit prüfen. &
-    3 & 5 & 8 & 5,2 & AP7 bis AP9 \\
-    AP13 & Gatekeeper als JPanel in darkIT integrieren und das gemeinsame
-    Look-and-Feel umsetzen. Rückkehr zum darkIT-Menü über Runnable anbinden und
-    wiederholtes Starten testen. &
-    3 & 6 & 11 & 6,3 & AP6, AP8, AP11 \\
-    AP14 & Systemtests durchführen, Fehler priorisieren und beheben. &
-    4 & 6 & 10 & 6,3 & AP9 bis AP13 \\
-    AP15 & Projektdokumentation, Javadoc, kurze Spielanleitung und
-    KI-Protokoll fertigstellen. &
-    3 & 5 & 8 & 5,2 & laufend. Abschluss nach AP14 \\
-    AP16 & JAR bauen und prüfen, dass die Datei unter 100 MB bleibt. Gatekeeper
-    in darkIT starten, die Abgabedateien bündeln und die Checkliste kontrollieren. &
-    1 & 2 & 4 & 2,2 & AP14, AP15 \\
+    AP1 & Repository, JFrame-Testfenster und JUnit-5-Testprojekt einrichten. &
+    2 / 3 / 5 / 3,2 & keine \\
+    AP2 & Lizenzfreie Grafiken und Sounds auswählen und Quellen notieren. &
+    2 / 3 / 5 / 3,2 & keine \\
+    AP3 & Stufen, Fans, Kontrollfälle, Tickets, Merkmale und Regeln modellieren. &
+    3 / 5 / 8 / 5,2 & AP1 \\
+    AP4 & Ticketprüfung, Entscheidungen, Punkte, Leben, Timer und Rundenzustände
+    implementieren. &
+    5 / 8 / 13 / 8,3 & AP3 \\
+    AP5 & Ticketprüfung, Entscheidungen, Timer und Rundenende mit JUnit 5
+    testen. &
+    3 / 5 / 8 / 5,2 & AP4 \\
+    AP6 & Swing-Panels und Navigation für die Spielbildschirme erstellen. &
+    3 / 5 / 8 / 5,2 & AP1 \\
+    AP7 & Fan- und Ticketansicht mit Statusanzeige und Entscheidungsschaltflächen
+    umsetzen. &
+    4 / 7 / 12 / 7,3 & AP3, AP6 \\
+    AP8 & Ticketablauf, Zeit, Punktestand, Leben und Rückmeldungen mit GUI und
+    Spiellogik verbinden. &
+    4 / 7 / 12 / 7,3 & AP4, AP5, AP7 \\
+    AP9 & Bundesliga-Störung und dreistufige Wiederherstellung mit Zeitlimit
+    umsetzen. &
+    2 / 4 / 7 / 4,2 & AP7, AP8 \\
+    AP10 & Stadionatmosphäre, Rückmeldetöne und Stummschaltung integrieren. &
+    2 / 3 / 6 / 3,3 & AP2, AP8 \\
+    AP11 & Top-10 je Stufe lokal speichern und Namen qualifizierter Spielender
+    erfassen. &
+    3 / 5 / 9 / 5,3 & AP6, AP8 \\
+    AP12 & 5, 10 und 15 Kontrollfälle mit Timern von 30, 20 und 15 Sekunden
+    erstellen und die Zeitwerte in GUI-Tests prüfen. &
+    3 / 5 / 8 / 5,2 & AP7 bis AP9 \\
+    AP13 & JPanel in darkIT integrieren, Team-Look-and-Feel anwenden und die
+    Rückkehr zum Menü sowie Neustarts testen. &
+    3 / 6 / 11 / 6,3 & AP6, AP8, AP11 \\
+    AP14 & Systemtests durchführen und Fehler beheben. &
+    4 / 6 / 10 / 6,3 & AP9 bis AP13 \\
+    AP15 & Projektdokumentation, Javadoc, Spielanleitung und KI-Protokoll
+    fertigstellen. &
+    3 / 5 / 8 / 5,2 & laufend, Abschluss nach AP14 \\
+    AP16 & JAR unter 100 MB bauen, in darkIT testen und Abgabedateien bündeln. &
+    1 / 2 / 4 / 2,2 & AP14, AP15 \\
     \midrule
-    \multicolumn{6}{r}{\textbf{Summe der erwarteten Aufwände}} &
+    \multicolumn{3}{r}{\textbf{Summe der erwarteten Aufwände}} &
     \textbf{82,8 h} \\
-    \multicolumn{6}{r}{Zeitpuffer (ca. 15 \%)} &
+    \multicolumn{3}{r}{Zeitpuffer (ca. 15 \%)} &
     \textbf{12,4 h} \\
-    \multicolumn{6}{r}{\textbf{Geplant insgesamt}} &
+    \multicolumn{3}{r}{\textbf{Geplant insgesamt}} &
     \textbf{95,3 h} \\
     \bottomrule
 \end{longtable}
@@ -541,65 +485,46 @@ mit einer Testperson auf Spielbarkeit überprüft.
     \textbf{ID} & \textbf{Funktion} & \textbf{Ablauf} & \textbf{Erwartetes Ergebnis} \\
     \midrule
     \endhead
-    T1 & Gültiges Ticket &
-    In der Oberliga ein gültiges Ticket kontrollieren und Einlass gewähren. &
-    Entscheidung korrekt, Punktestand steigt um 10, nächster Fall erscheint. \\
-    T2 & Fehlerhaftes Ticket &
-    Abgelaufenes Ticket oder Ticket mit fehlendem Barcode einlassen. &
-    Entscheidung wird als falsch bewertet, ein Leben geht verloren, es gibt
-    keinen Punktabzug und das relevante Merkmal wird erklärt. \\
-    T3 & Regionalliga-Prüfmerkmale &
-    Eine gefälschte Absenderadresse oder veränderte URL prüfen. &
-    Phishing-Merkmal wird erkannt und die Entscheidung entsprechend bewertet. \\
-    T4 & Social Engineering &
-    In der Bundesliga den angeblichen Techniker mit USB-Stick abweisen. &
-    Unberechtigter Zugriff wird verweigert und die Sicherheitsregel erklärt. \\
-    T5 & Simulierte Störung &
-    In der Bundesliga den präparierten QR-Code scannen, die Schaltfläche
-    drücken und anschließend die drei angezeigten Tastensequenzen innerhalb
-    ihrer Fristen eingeben. &
-    Die Störung erscheint nur im Spiel. Die Sequenzen gelten 6, 4 und 3
-    Sekunden. Nach erfolgreicher Eingabe läuft die Runde weiter. Falsche
-    Eingaben kosten ein Leben und starten denselben Schritt erneut. \\
-    T6 & Timer abgelaufen &
-    Ein Ticket nicht rechtzeitig entscheiden. &
-    Ein Timeout zählt als Fehlentscheidung und kostet ein Leben. Bei
-    verbleibenden Leben erscheint das nächste Ticket. Bei 0 Leben endet die
-    Runde. \\
-    T7 & Pause und Ton &
-    Während einer Runde pausieren, fortsetzen und Sound mehrfach umschalten. &
-    Der Timer steht während der Pause. Der Ton lässt sich an- und ausschalten. \\
-    T8 & Ergebnis und Bestenliste &
-    Runde beenden und das Ergebnis anzeigen. Prüfen, ob es einen Top-10-Platz
-    der gewählten Stufe erreicht. &
-    Das Ergebnis erscheint. Bei einem Top-10-Platz wird ein Name erfasst und
-    der Eintrag lokal in der Bestenliste der Stufe gespeichert. \\
-    T9 & Fehlende Bestenlistendatei &
-    Spiel ohne vorhandene lokale Bestenlistendatei starten. &
-    Spiel startet mit leerer Bestenliste und ohne Absturz. \\
-    T10 & Wiederholter Start in darkIT &
-    Gatekeeper mehrfach über darkIT starten, Runden beenden und zum Menü
-    zurückkehren. &
-    Jede Runde beginnt mit einem frischen Zustand. Alte Timer und Punkte bleiben
-    nicht aktiv. Das darkIT-Menü wird nach jeder Runde wieder angezeigt. \\
-    T11 & Bedienbarkeit &
-    Hauptaktionen mit Maus und Tastatur bedienen. Rückmeldungen ohne Ton
-    betrachten. &
-    Aktionen bleiben auffindbar und verständlich. Das gilt auch ohne Sound oder
-    Farberkennung. \\
-    T12 & Stufenanzahl und Timer &
-    Alle Stufen durchspielen und Timer für mehrere Fälle mit einer Testperson
-    beobachten. &
-    Die Oberliga enthält 5 Fälle mit je 30 Sekunden. Die Regionalliga enthält
-    10 Fälle mit je 20 Sekunden. Die Bundesliga enthält 15 Fälle mit je
-    15 Sekunden. GUI-Tests prüfen die Spielbarkeit dieser Zeitwerte. \\
-    T13 & Team-Look-and-Feel &
-    Gatekeeper aus darkIT öffnen und Schrift, Farben sowie Schaltflächen mit
-    dem gemeinsamen Teamstil vergleichen. &
-    Die integrierte Oberfläche entspricht dem Look-and-Feel des Teams. \\
-    T14 & JAR-Größe &
-    Finale JAR-Datei erstellen und Dateigröße prüfen. &
-    Die JAR-Datei ist kleiner als 100 MB. \\
+    T1 & Ticketprüfung &
+    In der Oberliga gültige und fehlerhafte Tickets prüfen. In der Regionalliga
+    Absender und URL kontrollieren. &
+    Richtige Entscheidungen bringen 10 Punkte. Fehler kosten ein Leben und
+    zeigen die Begründung. Phishing-Merkmale werden erkannt. \\
+    T2 & Bundesliga-Social-Engineering &
+    Den angeblichen Techniker mit USB-Stick abweisen. &
+    Der unberechtigte Zugriff wird verweigert und die Regel erklärt. \\
+    T3 & Wiederherstellung &
+    QR-Code scannen, die Schaltfläche drücken und die drei Tastensequenzen
+    innerhalb der Fristen eingeben. &
+    Die Störung bleibt auf das Spiel beschränkt. Die Sequenzen verlangen
+    2/3/4 Tasten in 6/4/3 Sekunden. Fehler kosten ein Leben und wiederholen
+    denselben Schritt. \\
+    T4 & Timeout &
+    Ein Ticket nicht innerhalb des Zeitlimits entscheiden. &
+    Das Timeout kostet ein Leben. Bei verbleibenden Leben erscheint das nächste
+    Ticket. Bei 0 Leben endet die Runde. \\
+    T5 & Pause, Ton und Bedienung &
+    Spiel pausieren, fortsetzen und den Ton umschalten. Hauptaktionen mit Maus
+    und Tastatur ausführen. &
+    Der Timer hält bei Pause an. Ton und Eingabemethoden funktionieren.
+    Hinweise sind nicht nur farblich erkennbar. \\
+    T6 & Bestenliste &
+    Ein Ergebnis innerhalb und außerhalb der Top 10 je Stufe erzeugen. &
+    Namen werden nur für Top-10-Ergebnisse abgefragt und lokal gespeichert. \\
+    T7 & Fehlende Bestenliste &
+    Spiel ohne vorhandene Bestenlistendatei starten. &
+    Das Spiel startet mit leerer Liste und ohne Absturz. \\
+    T8 & Stufen und Timer &
+    Alle Stufen mit einer Testperson durchspielen. &
+    Oberliga: 5 Fälle mit 30 Sekunden. Regionalliga: 10 Fälle mit 20 Sekunden.
+    Bundesliga: 15 Fälle mit 15 Sekunden. Die Zeiten sind spielbar. \\
+    T9 & darkIT-Integration &
+    Gatekeeper mehrfach aus darkIT starten und nach einer Runde zurückkehren. &
+    Das JPanel entspricht dem Team-Look-and-Feel. Jede Runde startet frisch,
+    und das darkIT-Menü wird wieder angezeigt. \\
+    T10 & JAR-Größe &
+    Finale JAR erstellen und die Dateigröße prüfen. &
+    Die JAR-Datei bleibt unter 100 MB. \\
     \bottomrule
 \end{longtable}
 \end{small}
@@ -625,37 +550,17 @@ mit einer Testperson auf Spielbarkeit überprüft.
     vergleichen. Abweichungen und Planänderungen im Änderungsverlauf notieren.
 \end{itemize}
 
-\subsection{Checkliste vor der Implementierung}
-
-\begin{itemize}[leftmargin=*]
-    \item[\texttt{[x]}] Problem, Zielgruppe und überprüfbares Projektziel sind beschrieben.
-    \item[\texttt{[x]}] Mindestumfang und Nicht-Ziele sind festgelegt.
-    \item[\texttt{[x]}] Anforderungen sind priorisiert und auf Use Cases bezogen.
-    \item[\texttt{[x]}] Arbeitspakete, wesentliche Abhängigkeiten und Aufwand sind erfasst.
-    \item[\texttt{[x]}] Meilensteine, Testfälle und Zeitpuffer sind eingeplant.
-    \item[\texttt{[x]}] Risiken und Gegenmaßnahmen sind dokumentiert.
-    \item[\texttt{[x]}] Abgabefrist 22.12.2026 und Kapazität von 14 Stunden/Woche sind festgelegt.
-    \item[\texttt{[x]}] JPanel-Integration in darkIT mit Team-Look-and-Feel ist festgelegt.
-    \item[\texttt{[x]}] Das finale JAR bleibt unter 100 MB.
-    \item[\texttt{[x]}] Java 21 und JUnit 5 sind festgelegt.
-\end{itemize}
-
 \section{Änderungsverlauf}
 
+\begin{small}
 \begin{longtable}{P{0.17\textwidth} P{0.17\textwidth} P{0.29\textwidth} P{0.29\textwidth}}
     \toprule
     \textbf{Datum} & \textbf{Version} & \textbf{Abschnitt} & \textbf{Änderung} \\
     \midrule
-    \endhead
     01.11.2026 & 0.1 & Alle &
-    Erste Projektplanung mit Umfang, Aufwandsschätzung, Zeitplan, Risiken
-    und Testplanung. \\
-    01.11.2026 & 0.2 & Umfang, Zeitplan und Tests &
-    Feste Projektentscheidungen und persönliche Angaben ergänzt. \\
-    01.11.2026 & 0.3 & Integration und Abgabe &
-    darkIT-Einbindung, Team-Look-and-Feel und JAR-Größenlimit ergänzt. \\
-    \textit{fortlaufend} & & & Planänderungen mit Anlass und Auswirkung ergänzen. \\
+    Erste Version der Projektplanung für Gatekeeper. \\
     \bottomrule
 \end{longtable}
+\end{small}
 
 \end{document}

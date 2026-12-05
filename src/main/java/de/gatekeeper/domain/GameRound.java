@@ -16,7 +16,7 @@ public final class GameRound {
     private int incorrectDecisions;
 
     public GameRound(GameStage stage) {
-        this(stage, List.of());
+        this(stage, ControlCaseCatalog.forStage(stage));
     }
 
     public GameRound(GameStage stage, List<ControlCase> controlCases) {

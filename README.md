@@ -19,15 +19,17 @@ java -jar target/gatekeeper-1.0-SNAPSHOT.jar
 ```
 
 The current baseline contains the launch, menu, stage-selection, rules,
-settings, pause/resume, and session shell. Ticket data, audio playback, game
-round logic, and leaderboard persistence are intentionally not implemented yet.
+settings, and session shell, plus a stage-specific catalog of fictional ticket
+cases and their validation rules. The catalog is loaded when a `GameRound` is
+created. Interactive round-screen integration, audio playback, and leaderboard
+persistence are not implemented yet.
 
 ## Architecture
 
 - `app`: standalone entry point and application composition
 - `ui`: Swing panel and screen views
 - `controller`: UI-facing application flow
-- `domain`: stage and session state
+- `domain`: stage/session state, ticket cases, catalog, and validation rules
 - `service`: session creation boundary for future game services
 - `repository`: persistence contract for the planned local leaderboard
 

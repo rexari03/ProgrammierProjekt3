@@ -20,6 +20,14 @@ public record GameSession(GameStage stage, GameState state) {
         return withState(state.transitionTo(GameState.RUNNING));
     }
 
+    public GameSession resume(GameState previousState) {
+        Objects.requireNonNull(previousState, "previousState");
+        if (previousState == GameState.PAUSED) {
+            return resume();
+        }
+        return withState(previousState);
+    }
+
     public GameSession simulateTerminalDisruption() {
         if (!stage.supportsTerminalDisruption()) {
             throw new IllegalStateException("Diese Spielstufe simuliert keinen Terminalabsturz");

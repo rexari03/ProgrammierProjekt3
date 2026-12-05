@@ -19,12 +19,12 @@ Das Konzept richtet sich an Kinder und Jugendliche von sechs bis vierzehn Jahren
 | Bildschirm | Inhalt und wichtigste Aktionen |
 | --- | --- |
 | **Hauptmenü** | Spieltitel und Optionen „Neues Spiel“, „Regeln“, „Bestenliste“ und „Beenden“. |
-| **Stufenauswahl** | Padel-Turnier (einfach), DEL-Eishockeyspiel (mittel) und NFL International Game (schwer); kurze Beschreibung der jeweiligen Herausforderung. |
+| **Stufenauswahl** | Oberliga (einfach, 5 Fälle/30 Sekunden), Regionalliga (mittel, 10 Fälle/20 Sekunden) und Bundesliga (schwer, 15 Fälle/15 Sekunden); die Namen bezeichnen Schwierigkeitsstufen, keine festgelegten Sportevents. |
 | **Regeln** | Ziel des Spiels, Ticketprüfung, Einlassentscheidungen, Timer und Leben; jederzeit über das Menü erreichbar. |
 | **Spielansicht** | Fan und vorgelegtes Ticket links, Kontrollterminal rechts; dazu Event, Zeit, Punkte und Leben. |
 | **Pause** | Spiel pausieren und fortsetzen oder zum Hauptmenü zurückkehren. Beim Verlassen wird ein möglicher Verlust des laufenden Durchgangs angekündigt. |
-| **Rundenergebnis** | Punkte, richtige und falsche Entscheidungen sowie eine kurze Erklärung; anschließend erneut spielen oder zum Menü zurückkehren. |
-| **Bestenliste** | Rang, Name und Punktzahl; nach einem qualifizierten Ergebnis kann ein Name eingegeben werden. |
+| **Rundenergebnis** | Punkte, richtige und falsche Entscheidungen sowie verbleibende Leben; anschließend Rückkehr zum darkIT-Menü. Ein neuer Host-Start beginnt mit frischem Spielzustand. |
+| **Bestenliste** | Lokale Top 10 je Stufe mit Rang, Name und Punktzahl; ein Name wird nur bei einem qualifizierten Ergebnis eingegeben. |
 
 ## Hauptansicht während einer Kontrolle
 
@@ -32,7 +32,7 @@ Die Hauptansicht ordnet die Informationen in drei Bereiche. Die Fan- und Ticketa
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
-│ GATEKEEPER   Event: Padel-Turnier   Runde 4/10   Zeit: 00:18   ♥ ♥ ♥ │
+│ GATEKEEPER   Stufe: Regionalliga   Fall 4/10   Zeit: 00:18   ♥ ♥ ♥    │
 ├──────────────────────────────┬───────────────────────────────────────┤
 │ FAN / EINLASS                 │ KONTROLLTERMINAL                      │
 │                               │                                       │
@@ -57,21 +57,44 @@ Die Hauptansicht ordnet die Informationen in drei Bereiche. Die Fan- und Ticketa
 
 ## Besonderer Ablauf: simulierte Störung
 
-Im dritten Level kann ein präparierter QR-Code eine **rein visuelle, simulierte** Terminalstörung auslösen. Das Terminal zeigt einen auffälligen Störungsbildschirm, zum Beispiel mit dunklem Hintergrund und grüner Schrift, ohne das eigentliche Spiel oder den Rechner zu beeinträchtigen.
+Einmal pro Runde kann in der Bundesliga eine **rein visuelle, simulierte**
+Terminalstörung auftreten. Das Terminal zeigt einen auffälligen
+Störungsbildschirm, zum Beispiel mit dunklem Hintergrund und grüner Schrift,
+ohne das eigentliche Spiel oder den Rechner zu beeinträchtigen.
 
-Die Oberfläche erklärt die Aufgabe und bietet eine deutlich sichtbare Aktion „Terminal wiederherstellen“. Eine mögliche Tastenkombination wird als alternative Bedienmöglichkeit erklärt. Nach erfolgreicher Wiederherstellung kehrt das Spiel zur Kontrolle zurück und gibt eine kurze Rückmeldung. Der Störungsbildschirm darf nicht mit einer echten Systemfehlermeldung verwechselt werden.
+Die Oberfläche führt nacheinander drei angezeigte Tastensequenzen mit zwei,
+drei und vier Tasten vor; dafür gelten sechs, vier und drei Sekunden. Ein
+Fehler kostet ein Leben und wiederholt den Schritt. Nach erfolgreicher
+Wiederherstellung kehrt das Spiel zur Kontrolle zurück und gibt eine kurze
+Rückmeldung. Der Störungsbildschirm darf nicht mit einer echten
+Systemfehlermeldung verwechselt werden.
 
 ## Navigation und Zustandswechsel
 
 ```text
-Hauptmenü ── Neues Spiel ──> Stufenauswahl ──> Spielansicht
-    │                              │                 │
-    ├── Regeln ────────────────────┘                 ├── Pause ──> Fortsetzen
-    ├── Bestenliste                                  ├── Runde beendet
-    └── Beenden                                      └── Ergebnis ──> Menü
+darkIT-Host ── öffnet Panel ──> Gatekeeper-Hauptmenü ── Neues Spiel ──> Stufenauswahl ──> Spiel
+                                      │                                             │
+                                      ├── Regeln / Bestenliste                     ├── Pause ──> Fortsetzen
+                                      ├── Beenden ──> darkIT-Menü                 └── Ergebnis ──> darkIT-Menü
 ```
 
-Die Regeln sind auch während des Spiels erreichbar, ohne den aktuellen Fortschritt zurückzusetzen. Beim Pausieren wird die Runde angehalten. Nach dem letzten Fan oder wenn keine Leben mehr übrig sind, folgt die Ergebnisansicht.
+Die Regeln sind auch während des Spiels erreichbar, ohne den aktuellen
+Fortschritt zurückzusetzen. Beim Pausieren wird die Runde samt Timer
+angehalten. Jede Runde beginnt mit drei Leben; richtige Entscheidungen bringen
+zehn Punkte. Falsche Entscheidungen und Timeouts kosten ein Leben. Ein Timeout
+wird nicht gewertet; bei verbleibenden Leben folgt der nächste Fall, bei null
+Leben endet die Runde. Nach dem letzten Fall folgt ebenfalls die
+Ergebnisansicht.
+
+In darkIT wird das Spiel als `JPanel` eingebettet. Der Host startet das Panel
+und übergibt den Rückruf zum Host-Menü. Der im Hauptmenü angebotene
+Beenden-Ablauf und die Rückkehr nach einer Runde verwenden diesen
+Rückweg; der Host entscheidet über die konkrete Anzeige seines Menüs. Für
+lokale Entwicklung umschließt ein eigenes `JFrame` das Panel. Ein erneuter
+Start erzeugt einen frischen Spielzustand. Die Namen Oberliga, Regionalliga
+und Bundesliga sind Schwierigkeitsstufen; konkrete Eventthemen und Fallinhalte
+sind noch mit Team und Betreuung abzustimmen. Team-/Betreuungsbestätigung ist
+in den vorliegenden Unterlagen nicht dokumentiert.
 
 ## Bedienbarkeit und technische Leitplanken
 
@@ -80,6 +103,7 @@ Die Regeln sind auch während des Spiels erreichbar, ohne den aktuellen Fortschr
 - Timer, Leben und Ergebnisrückmeldungen werden durch Text oder Symbole ergänzt und nicht ausschließlich durch Farbe vermittelt.
 - Sound unterstützt die Rückmeldung, ist aber keine Voraussetzung zum Spielen und kann ausgeschaltet werden.
 - Die Oberfläche ist als Desktop-Spiel mit Java Swing gedacht. Fenster, Panels, Ticketdarstellung und Bedienelemente gehören zur GUI; Punkte, Timer, Leben und Ticketprüfung bleiben Aufgaben der getrennten Spiellogik.
+- Bestenlisten werden lokal gespeichert. Onlinefunktionen und eine Datenbank gehören nicht zum Umfang. Regeln für Namensvalidierung und Gleichstände sind noch offen.
 
 ## Abgrenzung
 

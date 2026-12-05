@@ -4,6 +4,7 @@ hide footbox
 autonumber
 
 actor Spieler
+participant "darkIT-Host" as Host
 participant "GameController" as Controller
 participant "GameRound" as Round
 participant "GameWindow" as Window
@@ -11,9 +12,7 @@ participant "RoundResult" as Result
 participant "LeaderboardManager" as Manager
 
 note over Controller, Window
-    Einstieg nach dem letzten Ticket, bei null Leben
-    oder nach abgelaufener Ticketzeit.
-    Bei Zeitablauf wird das Ticket nicht gewertet.
+    Einstieg nach dem letzten Fall oder bei null Leben.
     (Sequenzdiagramm 2)
 end note
 
@@ -25,6 +24,11 @@ Controller -> Controller: showScreen(RESULT)
 Controller -> Window: display(resultView)
 Window --> Spieler: Gesamtpunkte, richtige und falsche Entscheidungen\nsowie verbleibende Leben anzeigen
 
+note over Manager
+    Lokale Top 10 je Stufe.
+    Regeln für Gleichstände und Namensvalidierung
+    sind noch abzustimmen.
+end note
 Controller -> Manager: isQualified(result)
 Manager --> Controller: qualified
 alt Ergebnis qualifiziert sich
@@ -43,8 +47,17 @@ else Ergebnis qualifiziert sich nicht
     end note
 end
 
-Controller -> Manager: getLeaderboard(result.stage)
-Manager --> Controller: leaderboard
-Controller -> Window: display(leaderboardView, leaderboard)
-Window --> Spieler: Bestenliste anzeigen
+opt Spieler öffnet die Bestenliste
+    Spieler -> Window: Bestenliste öffnen
+    Window -> Controller: openLeaderboard(result.stage)
+    Controller -> Manager: getLeaderboard(result.stage)
+    Manager --> Controller: lokale Top 10
+    Controller -> Window: display(leaderboardView, leaderboard)
+    Window --> Spieler: Bestenliste anzeigen
+end
+
+Window --> Spieler: Rückkehr zum darkIT-Menü anbieten
+Spieler -> Window: Zum darkIT-Menü zurückkehren
+Window -> Controller: onExit.run()
+Controller --> Host: Rückkehr aus Gatekeeper
 @enduml

@@ -2,8 +2,10 @@
 left to right direction
 
 actor Spieler
+actor "darkIT-Host" as Host
 
 rectangle "Gatekeeper – Das Fake-Ticket-Foul" {
+  usecase "Gatekeeper-Panel öffnen" as Oeffnen
   usecase "Spielrunde starten" as Start
   usecase "Spielstufe auswählen" as Stufe
   usecase "Spielregeln ansehen" as Regeln
@@ -14,8 +16,11 @@ rectangle "Gatekeeper – Das Fake-Ticket-Foul" {
   usecase "Bestenliste ansehen" as Bestenliste
   usecase "Namen für Bestenliste eingeben" as Name
   usecase "Terminal wiederherstellen" as Wiederherstellung
+  usecase "Zum Host-Menü zurückkehren" as Zurueck
 }
 
+Host -- Oeffnen
+Host -- Zurueck
 Spieler -- Start
 Spieler -- Stufe
 Spieler -- Regeln
@@ -28,7 +33,7 @@ Spieler -- Name
 Spieler -- Wiederherstellung
 
 Start ..> Stufe : <<include>>
-Wiederherstellung ..> Kontrolle : <<extend>>\n[simulierter Absturz in Level 3]
+Wiederherstellung ..> Kontrolle : <<extend>>\n[simulierte Störung in der Bundesliga]
 Name ..> Ergebnis : <<extend>>\n[Ergebnis qualifiziert sich für Bestenliste]
 
 @enduml

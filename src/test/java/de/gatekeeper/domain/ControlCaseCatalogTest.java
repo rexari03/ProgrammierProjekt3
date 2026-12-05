@@ -22,16 +22,16 @@ class ControlCaseCatalogTest {
             long validCount = cases.stream()
                     .filter(controlCase -> controlCase.category() == ControlCaseCategory.VALID_TICKET)
                     .count();
-            assertTrue(validCount > 0, stage.getDisplayName());
-            assertTrue(validCount < cases.size(), stage.getDisplayName());
+            assertTrue(validCount >= 2, stage.getDisplayName());
+            assertTrue(cases.size() - validCount >= 2, stage.getDisplayName());
 
             for (ControlCase controlCase : cases) {
                 assertFalse(controlCase.fan().dialogue().isBlank());
                 assertFalse(controlCase.fan().hint().isBlank());
                 assertFalse(controlCase.decisionExplanation().isBlank());
                 assertFalse(controlCase.validationRules().isEmpty());
-                assertEquals(stage.getRequiredFeatureTypes().size(),
-                        controlCase.ticket().features().size());
+                assertEquals(stage.getRequiredFeatureTypes(),
+                        controlCase.ticket().features().stream().map(TicketFeature::type).toList());
 
                 AdmissionDecision expected = controlCase.category() == ControlCaseCategory.VALID_TICKET
                         ? AdmissionDecision.ADMIT : AdmissionDecision.REJECT;

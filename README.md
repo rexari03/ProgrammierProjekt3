@@ -18,9 +18,9 @@ mvn package
 java -jar target/gatekeeper-1.0-SNAPSHOT.jar
 ```
 
-The current baseline contains the launch, menu, stage-selection, and session
-shell only. Game rules, ticket data, audio, and leaderboard persistence are
-intentionally not implemented yet.
+The current baseline contains the launch, menu, stage-selection, rules,
+settings, pause/resume, and session shell. Ticket data, audio playback, game
+round logic, and leaderboard persistence are intentionally not implemented yet.
 
 ## Architecture
 

@@ -18,12 +18,20 @@ public final class TicketValidationService {
                 break;
             }
         }
+        if (valid) {
+            for (ValidationRule rule : controlCase.validationRules()) {
+                TicketFeature feature = ticket.getFeature(rule.type());
+                if (feature == null || !rule.validate(feature)) {
+                    valid = false;
+                    break;
+                }
+            }
+        }
 
         AdmissionDecision correctDecision = valid ? AdmissionDecision.ADMIT : AdmissionDecision.REJECT;
         boolean correct = decision == correctDecision;
-        String explanation = correct
-                ? "Die Entscheidung ist korrekt."
-                : "Für dieses Ticket ist " + correctDecision + " die richtige Entscheidung.";
+        String explanation = (correct ? "Richtig! " : "Nicht ganz. ")
+                + controlCase.decisionExplanation();
 
         int scoreChange = correct ? stage.getPointsPerCorrectDecision() : 0;
         int livesChange = correct ? 0 : -1;

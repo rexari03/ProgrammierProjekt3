@@ -92,9 +92,10 @@ Beenden-Ablauf und die Rückkehr nach einer Runde verwenden diesen
 Rückweg; der Host entscheidet über die konkrete Anzeige seines Menüs. Für
 lokale Entwicklung umschließt ein eigenes `JFrame` das Panel. Ein erneuter
 Start erzeugt einen frischen Spielzustand. Die Namen Oberliga, Regionalliga
-und Bundesliga sind Schwierigkeitsstufen; konkrete Eventthemen und Fallinhalte
-sind noch mit Team und Betreuung abzustimmen. Team-/Betreuungsbestätigung ist
-in den vorliegenden Unterlagen nicht dokumentiert.
+und Bundesliga sind Schwierigkeitsstufen. Das lokale Fallinventar mit
+fiktiven Eventthemen, Ticketdaten, Dialogen und Hinweisen liegt im
+`ControlCaseCatalog`; eine ausdrückliche Team-/Betreuungsbestätigung ist in
+den vorliegenden Unterlagen nicht dokumentiert.
 
 ## Bedienbarkeit und technische Leitplanken
 

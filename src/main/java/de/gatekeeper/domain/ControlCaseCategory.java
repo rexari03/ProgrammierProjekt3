@@ -1,0 +1,13 @@
+package de.gatekeeper.domain;
+
+public enum ControlCaseCategory {
+    VALID_TICKET,
+    EVENT_MISMATCH,
+    DATE_MISMATCH,
+    QR_CODE_TAMPERING,
+    PHISHING_SENDER,
+    PHISHING_URL,
+    SECURITY_FEATURE_MISMATCH,
+    UNAUTHORIZED_TECHNICIAN_USB,
+    UNCLASSIFIED
+}

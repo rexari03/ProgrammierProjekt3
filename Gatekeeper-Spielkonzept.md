@@ -57,10 +57,15 @@ an die Ticketkontrolle steigen von Stufe zu Stufe.
 | **Regionalliga – mittel** | 10 | 20 Sekunden | Zusätzlich Absender und URL; Phishing-Merkmale |
 | **Bundesliga – schwer** | 15 | 15 Sekunden | Zusätzliche Sicherheitsmerkmale und Social Engineering; einmal pro Runde eine simulierte Terminalstörung |
 
-Ein festgelegtes Inventar konkreter Fälle, Veranstaltungsnamen oder Ticket-
-und Fanmotive liegt noch nicht vor. Insbesondere die früher genannten
-Padel-, DEL- und NFL-Szenarien sind nicht Bestandteil der aktuellen
-Arbeitsbaseline.
+Die früher genannten Padel-, DEL- und NFL-Szenarien sind nicht Bestandteil der
+aktuellen Arbeitsbaseline. Das Inhaltsinventar ist als `ControlCaseCatalog` umgesetzt: Es
+enthält genau 5 Oberliga-, 10 Regionalliga- und 15 Bundesliga-Fälle. Jeder
+Fall enthält Ticketmerkmale, Fan-Dialog, Hinweis, Prüfvorgaben und eine kurze
+Begründung. Alle Veranstaltungen und Ticketadressen sind erfunden; die
+Adressen unter `.example` werden nicht aufgerufen und es findet keine echte
+Ticketprüfung statt. In der Bundesliga sind ein präparierter QR-Code und ein
+Fall mit einem unautorisierten Techniker, der einen USB-Stick am Terminal
+anschließen möchte, ausdrücklich als Sicherheitsfälle gekennzeichnet.
 
 ## 4. Überraschungsmoment: simulierter Systemabsturz
 
@@ -118,9 +123,9 @@ Eigene Klassen für diese Aufgabenbereiche schaffen eine übersichtliche Struktu
 
 Die Projektplanung und der aktuelle Programmstand belegen die oben
 dokumentierte Arbeitsbaseline; eine ausdrückliche Bestätigung durch Team und
-Betreuung ist in den vorliegenden Unterlagen nicht dokumentiert. Vor der
-Erstellung von Assets und Inhaltsdaten sind daher die Stufen als
-Schwierigkeitsgrade und das konkrete Fallinventar mit Team und Betreuung zu
-bestätigen. Ebenfalls noch festzulegen sind die Behandlung gleicher
-Bestenlistenpunktzahlen sowie die Namensregeln. Bis dahin werden hierfür keine
-zusätzlichen Anforderungen oder Online-/Datenbankfunktionen angenommen.
+Betreuung ist in den vorliegenden Unterlagen nicht dokumentiert. Das
+implementierte Fallinventar ist daher ein vollständig lokales, fiktives
+Spielbeispiel und keine Prüfung realer Tickets oder Veranstaltungen. Ebenfalls
+noch festzulegen sind die Behandlung gleicher Bestenlistenpunktzahlen sowie
+die Namensregeln. Dafür werden keine zusätzlichen Online- oder
+Datenbankfunktionen angenommen.

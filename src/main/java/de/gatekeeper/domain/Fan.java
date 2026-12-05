@@ -5,6 +5,10 @@ import java.util.Objects;
 public final class Fan {
     private final String name;
 
+    public Fan() {
+        this("Unbekannter Fan");
+    }
+
     public Fan(String name) {
         this.name = requireText(name, "name");
     }

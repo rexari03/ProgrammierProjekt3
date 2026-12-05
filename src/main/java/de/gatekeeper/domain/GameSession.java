@@ -35,6 +35,18 @@ public record GameSession(GameStage stage, GameState state) {
         return withState(state.transitionTo(GameState.FINISHED));
     }
 
+    public GameSession pauseGame() {
+        return pause();
+    }
+
+    public GameSession resumeGame() {
+        return resume();
+    }
+
+    public GameSession finishGame() {
+        return finish();
+    }
+
     public GameSession withState(GameState targetState) {
         GameState newState = Objects.requireNonNull(targetState, "targetState");
         if (newState == state) {

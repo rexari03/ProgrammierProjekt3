@@ -49,6 +49,10 @@ public final class RoundResult {
         return totalScore;
     }
 
+    public int getScore() {
+        return totalScore;
+    }
+
     public int correctDecisions() {
         return correctDecisions;
     }

@@ -10,9 +10,6 @@ public enum GameState {
         if (target == null) {
             return false;
         }
-        if (target == this) {
-            return true;
-        }
         return switch (this) {
             case RUNNING -> target == PAUSED || target == TERMINAL_DISRUPTED || target == FINISHED;
             case PAUSED -> target == RUNNING || target == FINISHED;

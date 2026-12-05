@@ -69,6 +69,12 @@ public enum GameStage {
         return validationRules;
     }
 
+    public List<FeatureType> getRequiredFeatureTypes() {
+        return validationRules.stream()
+                .map(ValidationRule::type)
+                .toList();
+    }
+
     public boolean supportsTerminalDisruption() {
         return this == BUNDESLIGA;
     }

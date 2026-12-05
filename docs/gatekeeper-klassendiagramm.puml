@@ -219,10 +219,19 @@ GameController -[hidden]right- GameRound
 GameController -[hidden]down- LeaderboardManager
 
 note bottom of GameStage
-  Stufen gemäß GUI-Prototyp: Oberliga (EASY),
-  Regionalliga (MEDIUM) und Bundesliga (HARD).
-  Ticketanzahl, Zeitlimits je Stufe, Bestenlistenqualifikation
-  und dauerhafte Bestenlistenspeicherung bleiben festzulegen.
+  Arbeitsbaseline: Oberliga (5 Fälle, 30 Sekunden),
+  Regionalliga (10 Fälle, 20 Sekunden), Bundesliga
+  (15 Fälle, 15 Sekunden). Alle Runden beginnen mit
+  3 Leben; richtige Entscheidungen bringen 10 Punkte.
+  Namen sind Schwierigkeitsstufen, keine Eventthemen.
+  Konkrete Fälle und Team-/Betreuungsfreigabe sind offen.
+end note
+
+note bottom of Leaderboard
+  Lokale Top 10 je Stufe. Namen nur bei qualifiziertem
+  Ergebnis abfragen. Regeln für Gleichstände und
+  Namensvalidierung sind noch abzustimmen.
+  Keine Onlinefunktion und keine Datenbank.
 end note
 
 note right of SettingsView

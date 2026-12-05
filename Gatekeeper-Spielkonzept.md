@@ -39,36 +39,37 @@ Anschließend wird eine von zwei Aktionen gewählt:
 
 Ein Timer sorgt für Zeitdruck. Richtige Entscheidungen bringen Punkte, falsche Entscheidungen kosten ein virtuelles Leben.
 
+Jede Runde beginnt mit drei Leben. Eine richtige Entscheidung bringt zehn
+Punkte; eine falsche Entscheidung oder ein Timeout kostet ein Leben. Bei einem
+Timeout wird der Fall nicht gewertet. Mit verbleibenden Leben folgt der nächste
+Fall, bei null Leben endet die Runde.
+
 ## 3. Spielstufen
 
-Die drei Schwierigkeitsstufen führen schrittweise neue Ticketarten und Sicherheitsrisiken ein.
+Die aktuelle Arbeitsbaseline aus Projektplanung und Implementierungsmodell
+verwendet die folgenden Stufennamen. Sie bezeichnen
+Schwierigkeitsgrade, nicht festgelegte Sportveranstaltungen. Die Anforderungen
+an die Ticketkontrolle steigen von Stufe zu Stufe.
 
-### Level 1: Lokales Padel-Turnier – Einfach
+| Stufe | Fälle | Zeit pro Fall | Prüfmerkmale und Schwerpunkte |
+| --- | ---: | ---: | --- |
+| **Oberliga – einfach** | 5 | 30 Sekunden | Event, Datum und Barcode beziehungsweise QR-Code |
+| **Regionalliga – mittel** | 10 | 20 Sekunden | Zusätzlich Absender und URL; Phishing-Merkmale |
+| **Bundesliga – schwer** | 15 | 15 Sekunden | Zusätzliche Sicherheitsmerkmale und Social Engineering; einmal pro Runde eine simulierte Terminalstörung |
 
-- **Tickets:** Standard-Papiertickets für ein Padel-Match, zum Beispiel für das fiktive Team „Calvin & Harry“.
-- **Prüfung:** Eventname, Datum und Barcode.
-- **Gefahren:** Leicht erkennbare Fehler, etwa ein abgelaufenes Datum, Rechtschreibfehler im Eventnamen oder ein fehlender Barcode.
-
-### Level 2: DEL-Eishockeyspiel – Mittel
-
-- **Tickets:** Digitale Tickets auf Smartphones und Einladungen per E-Mail.
-- **Prüfung:** Zusätzlich zu den Ticketdaten werden Absenderadressen und Internetadressen kontrolliert.
-- **Gefahren:** Gefälschte Absenderadressen und leicht veränderte URLs, die Phishing-Versuche simulieren.
-- **Schwierigkeit:** Das Zeitlimit wird gegenüber Level 1 verkürzt.
-
-### Level 3: NFL International Game – Schwer
-
-- **Event:** Ein internationales NFL-Spiel, beispielsweise Colts gegen Falcons in Berlin.
-- **Tickets:** Komplexere digitale Tickets mit mehreren zu prüfenden Merkmalen.
-- **Gefahren:** Raffinierte Ticketfälschungen und Social Engineering. Ein vermeintlicher Techniker versucht beispielsweise, einen USB-Stick für ein angebliches „Notfall-Update“ an den Scanner anzuschließen.
-- **Sicherheitsziel:** Die Spielerin oder der Spieler muss die unautorisierte Handlung erkennen und den Zugriff verweigern.
-- **Schwierigkeit:** Das Zeitlimit ist besonders knapp.
+Ein festgelegtes Inventar konkreter Fälle, Veranstaltungsnamen oder Ticket-
+und Fanmotive liegt noch nicht vor. Insbesondere die früher genannten
+Padel-, DEL- und NFL-Szenarien sind nicht Bestandteil der aktuellen
+Arbeitsbaseline.
 
 ## 4. Überraschungsmoment: simulierter Systemabsturz
 
-Im dritten Level präsentiert ein Hacker einen präparierten QR-Code. Nach dem Scan scheint das Terminal einzufrieren und zeigt einen simulierten Systemabsturz, beispielsweise mit grüner Schrift auf schwarzem Hintergrund.
-
-Um das System wiederherzustellen, muss die Spielerin oder der Spieler eine versteckte Tastenkombination eingeben oder einen Not-Neustart-Button betätigen. Die Darstellung bleibt eine Spielsimulation und führt keinen tatsächlichen Systemabsturz herbei.
+Einmal pro Runde in der Bundesliga tritt eine rein visuelle Terminalstörung
+auf. Zur Wiederherstellung werden nacheinander drei angezeigte Tastensequenzen
+mit zwei, drei und vier Tasten innerhalb von sechs, vier und drei Sekunden
+eingegeben. Ein Fehler kostet ein Leben und wiederholt denselben Schritt. Die
+Darstellung bleibt eine Spielsimulation und führt keinen tatsächlichen
+Systemabsturz herbei.
 
 ## 5. Sound und Rückmeldung
 
@@ -98,8 +99,11 @@ Eigene Klassen für diese Aufgabenbereiche schaffen eine übersichtliche Struktu
 
 ## 7. Formale Projektanforderungen
 
-- **Drei Schwierigkeitsgrade:** Padel-Turnier, DEL-Eishockeyspiel und NFL International Game.
+- **Drei Schwierigkeitsgrade:** Oberliga, Regionalliga und Bundesliga mit den oben genannten Fallzahlen und Zeitlimits.
 - **Überraschungseffekt:** Simulierter Systemabsturz mit einer Wiederherstellungsaktion.
+- **Bestenliste:** Lokale Top 10 je Stufe; Namen werden nur bei einem qualifizierten Ergebnis abgefragt.
+- **Integration:** In darkIT wird Gatekeeper als `JPanel` eingebettet. Nach dem Durchlauf führt ein bereitgestellter `Runnable` zurück zum Host-Menü. Ein erneuter Start beginnt mit frischem Spielzustand. Das eigenständige `JFrame` dient lokalen Tests.
+- **Abgrenzung:** Keine Onlinefunktionen und keine Datenbank.
 - **Sound:** Stadionatmosphäre sowie Scan- und Fehler-Sounds über Java `AudioSystem`.
 - **Codeumfang:** Mindestens 1.000 Zeilen. Der Umfang soll durch eine sinnvolle Aufteilung in eigene Klassen entstehen, zum Beispiel für Ticketgenerierung, Timer, Highscores und GUI-Layout.
 - **Schichtenarchitektur:** Grafische Oberfläche und Spiellogik sind voneinander getrennt.
@@ -109,3 +113,14 @@ Eigene Klassen für diese Aufgabenbereiche schaffen eine übersichtliche Struktu
 - **Figma:** Entwurf der Benutzeroberfläche und flacher Ticketdesigns.
 - **Photomator:** Bildbearbeitung, etwa zum Freistellen von Fan-Avataren oder Anpassen von Hintergründen.
 - **Obsidian:** Persönliche Projektplanung und Dokumentation der Anwendungsfälle in Markdown. Die Dokumentation kann für die Moodle-Abgabe als PDF exportiert werden.
+
+## Offene Abstimmung
+
+Die Projektplanung und der aktuelle Programmstand belegen die oben
+dokumentierte Arbeitsbaseline; eine ausdrückliche Bestätigung durch Team und
+Betreuung ist in den vorliegenden Unterlagen nicht dokumentiert. Vor der
+Erstellung von Assets und Inhaltsdaten sind daher die Stufen als
+Schwierigkeitsgrade und das konkrete Fallinventar mit Team und Betreuung zu
+bestätigen. Ebenfalls noch festzulegen sind die Behandlung gleicher
+Bestenlistenpunktzahlen sowie die Namensregeln. Bis dahin werden hierfür keine
+zusätzlichen Anforderungen oder Online-/Datenbankfunktionen angenommen.

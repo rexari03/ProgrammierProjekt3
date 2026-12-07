@@ -1,5 +1,7 @@
 package de.gatekeeper.ui;
 
+import de.gatekeeper.ui.AssetLoader.ImageAsset;
+
 import javax.swing.AbstractAction;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -10,6 +12,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.FlowLayout;
 import java.awt.LayoutManager;
 import java.awt.event.ActionEvent;
 import java.util.Objects;
@@ -48,6 +51,39 @@ final class UiControls {
         label.setIconTextGap(12);
         bar.add(label, BorderLayout.CENTER);
         return bar;
+    }
+
+    static JPanel mockupHeader(String centerTitle, JComponent rightComponent) {
+        JPanel bar = new JPanel(new BorderLayout(12, 0));
+        bar.setBackground(PixelTheme.BG_PANEL);
+        bar.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_ACCENT, 8, 12));
+
+        JLabel badge = new JLabel("GateKeeper");
+        badge.setFont(PixelTheme.FONT_HEADING);
+        badge.setForeground(PixelTheme.TEXT_LIGHT);
+        badge.setBackground(PixelTheme.BG_SURFACE);
+        badge.setOpaque(true);
+        badge.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_ACCENT, 4, 10));
+        bar.add(badge, BorderLayout.WEST);
+
+        JLabel title = new JLabel(centerTitle == null ? "" : centerTitle, SwingConstants.CENTER);
+        title.setFont(PixelTheme.FONT_HEADING);
+        title.setForeground(PixelTheme.TEXT_LIGHT);
+        bar.add(title, BorderLayout.CENTER);
+
+        if (rightComponent != null) {
+            bar.add(rightComponent, BorderLayout.EAST);
+        }
+        return bar;
+    }
+
+    static JPanel backFooter(AssetLoader assets, Runnable onBack) {
+        Objects.requireNonNull(assets, "assets");
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        footer.setOpaque(false);
+        footer.add(button("Zurück", 'Z', PixelTheme.ACCENT_BLUE,
+                assets.loadIcon(ImageAsset.ICON_EXIT, 22), onBack));
+        return footer;
     }
 
     static JPanel cardPanel(LayoutManager layout, Color bg, Color accentBorder) {

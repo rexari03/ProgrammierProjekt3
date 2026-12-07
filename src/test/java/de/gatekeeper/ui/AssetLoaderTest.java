@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
+import java.awt.Font;
 import java.awt.image.BufferedImage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,6 +56,30 @@ class AssetLoaderTest {
             }
         }
         assertThrows(IllegalStateException.class, () -> loader.loadImage("/images/missing.png"));
+    }
+
+    @Test
+    void loadsJersey15FontWithGermanUmlautsAndDerivedSizes() {
+        Font heading = loader.loadFont("/fonts/Jersey15-Regular.ttf", 30f);
+        Font body = loader.loadFont("/fonts/Jersey15-Regular.ttf", 19f);
+
+        assertEquals(30f, heading.getSize2D(), 0.01f);
+        assertEquals(19f, body.getSize2D(), 0.01f);
+        assertEquals(heading.getFontName(), body.getFontName());
+        assertEquals(-1, heading.canDisplayUpTo("äöüÄÖÜß"));
+        assertEquals(-1, body.canDisplayUpTo("GateKeeper: Das Fake-Ticket-Foul – äöüÄÖÜß"));
+
+        assertEquals(heading.getFontName(), PixelTheme.FONT_TITLE.getFontName());
+        assertEquals(44f, PixelTheme.FONT_TITLE.getSize2D(), 0.01f);
+        assertEquals(30f, PixelTheme.FONT_HEADING.getSize2D(), 0.01f);
+        assertEquals(24f, PixelTheme.FONT_SUBTITLE.getSize2D(), 0.01f);
+        assertEquals(22f, PixelTheme.FONT_BUTTON.getSize2D(), 0.01f);
+        assertEquals(22f, PixelTheme.FONT_HUD.getSize2D(), 0.01f);
+        assertEquals(19f, PixelTheme.FONT_BODY.getSize2D(), 0.01f);
+        assertEquals(48f, PixelTheme.font(48f).getSize2D(), 0.01f);
+
+        assertThrows(IllegalStateException.class, () -> loader.loadFont("/fonts/Missing.ttf", 16f));
+        assertThrows(IllegalArgumentException.class, () -> loader.loadFont("/fonts/Jersey15-Regular.ttf", 0f));
     }
 
     @Test

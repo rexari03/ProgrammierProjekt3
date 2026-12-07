@@ -17,7 +17,7 @@ import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 /**
- * Zentrales Pixel-Art-Theme (Stadionblau-Palette, Monospace-Typo, scharfe Rahmen).
+ * Zentrales Pixel-Art-Theme (Stadionblau-Palette, Jersey-15-Pixel-Typo, scharfe Rahmen).
  */
 final class PixelTheme {
     static final Color BG_DARK = new Color(0x0B, 0x13, 0x2B);
@@ -39,13 +39,29 @@ final class PixelTheme {
     static final Color ACCENT_BLUE = new Color(0x25, 0x63, 0xEB);
     static final Color ACCENT_AMBER = new Color(0xF5, 0x9E, 0x0B);
 
-    static final Font FONT_TITLE = new Font(Font.MONOSPACED, Font.BOLD, 20);
-    static final Font FONT_SUBTITLE = new Font(Font.MONOSPACED, Font.BOLD, 14);
-    static final Font FONT_HUD = new Font(Font.MONOSPACED, Font.BOLD, 13);
-    static final Font FONT_BUTTON = new Font(Font.MONOSPACED, Font.BOLD, 14);
-    static final Font FONT_BODY = new Font(Font.MONOSPACED, Font.PLAIN, 13);
+    private static final String JERSEY_FONT_PATH = "/fonts/Jersey15-Regular.ttf";
+    private static final Font BASE_FONT = loadBaseFont();
+
+    static final Font FONT_TITLE = font(44f);
+    static final Font FONT_HEADING = font(30f);
+    static final Font FONT_SUBTITLE = font(24f);
+    static final Font FONT_BUTTON = font(22f);
+    static final Font FONT_HUD = font(22f);
+    static final Font FONT_BODY = font(19f);
 
     private PixelTheme() {
+    }
+
+    static Font font(float size) {
+        return BASE_FONT.deriveFont(size);
+    }
+
+    private static Font loadBaseFont() {
+        try {
+            return new AssetLoader().loadFont(JERSEY_FONT_PATH, 16f);
+        } catch (RuntimeException ex) {
+            return new Font(Font.MONOSPACED, Font.PLAIN, 16);
+        }
     }
 
     static Border pixelBorder(Color outer, Color inner, int padY, int padX) {

@@ -7,7 +7,10 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.ImageIcon;
+import java.awt.Font;
+import java.awt.FontFormatException;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -69,6 +72,16 @@ public final class AssetLoader {
     }
 
     private final Map<String, BufferedImage> imageCache = new ConcurrentHashMap<>();
+    private final Map<String, Font> fontCache = new ConcurrentHashMap<>();
+
+    public Font loadFont(String resourcePath, float size) {
+        Objects.requireNonNull(resourcePath, "resourcePath");
+        if (!Float.isFinite(size) || size <= 0f) {
+            throw new IllegalArgumentException("Schriftgröße muss positiv sein");
+        }
+        Font baseFont = fontCache.computeIfAbsent(resourcePath, AssetLoader::readFont);
+        return baseFont.deriveFont(size);
+    }
 
     public BufferedImage loadImage(String resourcePath) {
         Objects.requireNonNull(resourcePath, "resourcePath");
@@ -127,6 +140,19 @@ public final class AssetLoader {
             return AudioSystem.getAudioInputStream(url);
         } catch (UnsupportedAudioFileException | IOException ex) {
             throw new IllegalStateException("Audio-Ressource nicht lesbar: " + effect.path(), ex);
+        }
+    }
+
+    private static Font readFont(String resourcePath) {
+        try (InputStream stream = AssetLoader.class.getResourceAsStream(resourcePath)) {
+            if (stream == null) {
+                throw new IllegalStateException("Fehlende Schriftart-Ressource: " + resourcePath);
+            }
+            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, stream);
+            GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(baseFont);
+            return baseFont;
+        } catch (FontFormatException | IOException ex) {
+            throw new IllegalStateException("Schriftart-Ressource nicht lesbar: " + resourcePath, ex);
         }
     }
 

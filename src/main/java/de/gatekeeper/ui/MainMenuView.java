@@ -4,15 +4,27 @@ import de.gatekeeper.ui.AssetLoader.ImageAsset;
 import de.gatekeeper.ui.PixelTheme.PixelImagePanel;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.util.Objects;
 
 public final class MainMenuView extends JPanel {
+    private static final ImageAsset[] SHOWCASE_SPRITES = {
+            ImageAsset.FAN_CASUAL_01,
+            ImageAsset.FAN_CASUAL_02,
+            ImageAsset.FAN_SUPPORTER_03,
+            ImageAsset.TECHNICIAN_SUSPICIOUS
+    };
+
     public MainMenuView(Runnable onNewGame, Runnable onRules, Runnable onSettings, Runnable onExit) {
         this(new AssetLoader(), onNewGame, onRules, onSettings, onExit);
     }
@@ -29,51 +41,111 @@ public final class MainMenuView extends JPanel {
         Objects.requireNonNull(onExit, "onExit");
 
         setBackground(PixelTheme.BG_DARK);
-        setLayout(new BorderLayout(14, 14));
-        setBorder(BorderFactory.createEmptyBorder(18, 28, 18, 28));
+        setLayout(new BorderLayout(0, 18));
+        setBorder(BorderFactory.createEmptyBorder(22, 36, 22, 36));
 
-        JPanel top = new JPanel(new BorderLayout(0, 8));
-        top.setOpaque(false);
-        PixelImagePanel banner = new PixelImagePanel(assets.load(ImageAsset.MENU_BANNER));
-        banner.setPreferredSize(new Dimension(640, 156));
-        top.add(banner, BorderLayout.CENTER);
-        JLabel subtitle = new JLabel("DAS FAKE-TICKET-FOUL", SwingConstants.CENTER);
+        add(buildHeader(), BorderLayout.NORTH);
+        add(buildCenter(assets, onNewGame, onRules, onSettings), BorderLayout.CENTER);
+        add(buildFooter(assets, onExit), BorderLayout.SOUTH);
+
+        UiControls.bindEscape(this, "exit", onExit);
+    }
+
+    private static JPanel buildHeader() {
+        JPanel header = new JPanel(new BorderLayout(0, 4));
+        header.setOpaque(false);
+
+        JLabel title = new JLabel("GateKeeper", SwingConstants.CENTER);
+        title.setFont(PixelTheme.font(48f));
+        title.setForeground(PixelTheme.TEXT_LIGHT);
+        header.add(title, BorderLayout.CENTER);
+
+        JLabel subtitle = new JLabel("Das Fake-Ticket-Foul", SwingConstants.CENTER);
         subtitle.setFont(PixelTheme.FONT_SUBTITLE);
         subtitle.setForeground(PixelTheme.ACCENT_AMBER);
-        top.add(subtitle, BorderLayout.SOUTH);
-        add(top, BorderLayout.NORTH);
+        header.add(subtitle, BorderLayout.SOUTH);
+
+        return header;
+    }
+
+    private static JPanel buildCenter(AssetLoader assets,
+                                      Runnable onNewGame,
+                                      Runnable onRules,
+                                      Runnable onSettings) {
+        JPanel center = new JPanel(new BorderLayout(0, 22));
+        center.setOpaque(false);
 
         JPanel showcase = UiControls.cardPanel(new BorderLayout(0, 10), PixelTheme.BG_PANEL, PixelTheme.BORDER_ACCENT);
-        JPanel sprites = new JPanel(new GridLayout(1, 4, 10, 0));
+        JPanel sprites = new JPanel(new GridLayout(1, SHOWCASE_SPRITES.length, 14, 0));
         sprites.setOpaque(false);
-        for (ImageAsset fan : new ImageAsset[]{
-                ImageAsset.FAN_CASUAL_01,
-                ImageAsset.FAN_CASUAL_02,
-                ImageAsset.FAN_SUPPORTER_03,
-                ImageAsset.TECHNICIAN_SUSPICIOUS}) {
+        sprites.setPreferredSize(new Dimension(640, 138));
+        for (ImageAsset fan : SHOWCASE_SPRITES) {
             sprites.add(new PixelImagePanel(assets.load(fan)));
         }
         showcase.add(sprites, BorderLayout.CENTER);
+
         JLabel tagline = new JLabel(
                 "Prüfe Tickets, erkenne Fälschungen und sichere den Stadioneinlass!",
                 SwingConstants.CENTER);
         tagline.setFont(PixelTheme.FONT_BODY);
         tagline.setForeground(PixelTheme.TEXT_MUTED);
         showcase.add(tagline, BorderLayout.SOUTH);
-        add(showcase, BorderLayout.CENTER);
+        center.add(showcase, BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new GridLayout(2, 2, 12, 12));
-        actions.setOpaque(false);
-        actions.add(UiControls.button("Neues Spiel", 'N', PixelTheme.ACCENT_GREEN,
-                assets.loadIcon(ImageAsset.ICON_PLAY, 24), onNewGame));
-        actions.add(UiControls.button("Regeln", 'R', PixelTheme.ACCENT_BLUE,
-                assets.loadIcon(ImageAsset.ICON_RULES, 24), onRules));
-        actions.add(UiControls.button("Einstellungen", 'E', PixelTheme.BG_SURFACE,
-                assets.loadIcon(ImageAsset.ICON_SETTINGS, 24), onSettings));
-        actions.add(UiControls.button("Beenden", 'B', PixelTheme.ACCENT_RED,
-                assets.loadIcon(ImageAsset.ICON_EXIT, 24), onExit));
-        add(actions, BorderLayout.SOUTH);
+        center.add(buildActionRow(assets, onNewGame, onRules, onSettings), BorderLayout.SOUTH);
+        return center;
+    }
 
-        UiControls.bindEscape(this, "exit", onExit);
+    private static JPanel buildActionRow(AssetLoader assets,
+                                         Runnable onNewGame,
+                                         Runnable onRules,
+                                         Runnable onSettings) {
+        JPanel row = new JPanel(new GridBagLayout());
+        row.setOpaque(false);
+
+        JButton rulesButton = UiControls.button("Regeln", 'R', PixelTheme.ACCENT_BLUE,
+                assets.loadIcon(ImageAsset.ICON_RULES, 24), onRules);
+        rulesButton.setPreferredSize(new Dimension(210, 58));
+
+        JButton newGameButton = UiControls.button("Neues Spiel", 'N', PixelTheme.ACCENT_GREEN,
+                assets.loadIcon(ImageAsset.ICON_PLAY, 28), onNewGame);
+        newGameButton.setFont(PixelTheme.font(28f));
+        newGameButton.setPreferredSize(new Dimension(270, 74));
+
+        JButton settingsButton = UiControls.button("Einstellungen", 'E', PixelTheme.BG_SURFACE,
+                assets.loadIcon(ImageAsset.ICON_SETTINGS, 24), onSettings);
+        settingsButton.setPreferredSize(new Dimension(210, 58));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        gbc.gridx = 0;
+        gbc.weightx = 1.0;
+        gbc.insets = new Insets(8, 0, 8, 16);
+        row.add(rulesButton, gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 1.3;
+        gbc.insets = new Insets(0, 0, 0, 16);
+        row.add(newGameButton, gbc);
+
+        gbc.gridx = 2;
+        gbc.weightx = 1.0;
+        gbc.insets = new Insets(8, 0, 8, 0);
+        row.add(settingsButton, gbc);
+
+        return row;
+    }
+
+    private static JPanel buildFooter(AssetLoader assets, Runnable onExit) {
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        footer.setOpaque(false);
+        JButton exitButton = UiControls.button("Beenden", 'B', PixelTheme.ACCENT_RED,
+                assets.loadIcon(ImageAsset.ICON_EXIT, 22), onExit);
+        exitButton.setPreferredSize(new Dimension(210, 50));
+        footer.add(exitButton);
+        return footer;
     }
 }

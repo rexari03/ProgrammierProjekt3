@@ -31,12 +31,14 @@ public final class GatekeeperPanel extends JPanel {
     private final AssetLoader assetLoader = new AssetLoader();
     private final SoundPlayer soundPlayer;
     private final Runnable onExit;
+    private final PauseView pauseView;
     private Component gameView;
 
     public GatekeeperPanel(Runnable onExit) {
         this.onExit = Objects.requireNonNull(onExit, "onExit");
         this.controller = new GameController(new GameSessionService());
         this.soundPlayer = new SoundPlayer(assetLoader, controller::isSoundEnabled);
+        this.pauseView = new PauseView(assetLoader, this::resumeGame, this::showMainMenu, this::showRules);
         setLayout(cards);
 
         add(new MainMenuView(
@@ -50,7 +52,7 @@ public final class GatekeeperPanel extends JPanel {
         add(new RulesView(assetLoader, this::closeRules), RULES);
         add(new SettingsView(assetLoader, controller::isSoundEnabled, this::toggleSound, this::closeSettings),
                 SETTINGS);
-        add(new PauseView(assetLoader, this::resumeGame, this::showMainMenu, this::showRules), PAUSE);
+        add(pauseView, PAUSE);
         cards.show(this, MAIN_MENU);
     }
 
@@ -93,7 +95,10 @@ public final class GatekeeperPanel extends JPanel {
 
     private void pauseGame() {
         soundPlayer.stopStadiumAmbience();
-        controller.pause();
+        var session = controller.pause();
+        if (session != null) {
+            pauseView.setStage(session.stage());
+        }
         cards.show(this, PAUSE);
     }
 
@@ -128,6 +133,7 @@ public final class GatekeeperPanel extends JPanel {
 
     private void startGame(GameStage stage) {
         var session = controller.startNewGame(stage);
+        pauseView.setStage(stage);
         if (gameView != null) {
             remove(gameView);
         }

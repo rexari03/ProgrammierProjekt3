@@ -19,7 +19,7 @@ class TicketValidationServiceTest {
         DecisionResult result = service.evaluateDecision(
                 controlCase, GameStage.OBERLIGA, AdmissionDecision.ADMIT);
 
-        assertTrue(result.isDecisionCorrect());
+        assertTrue(result.decisionCorrect());
         assertEquals(AdmissionDecision.ADMIT, result.correctDecision());
         assertEquals(10, result.scoreChange());
     }
@@ -34,7 +34,7 @@ class TicketValidationServiceTest {
         DecisionResult result = service.evaluateDecision(
                 controlCase, GameStage.OBERLIGA, AdmissionDecision.ADMIT);
 
-        assertFalse(result.isDecisionCorrect());
+        assertFalse(result.decisionCorrect());
         assertEquals(AdmissionDecision.REJECT, result.correctDecision());
         assertEquals(-1, result.livesChange());
     }
@@ -47,7 +47,7 @@ class TicketValidationServiceTest {
         DecisionResult result = service.evaluateDecision(
                 controlCase, GameStage.BUNDESLIGA, AdmissionDecision.REJECT);
 
-        assertFalse(result.isDecisionCorrect() && result.correctDecision() == AdmissionDecision.ADMIT);
+        assertFalse(result.decisionCorrect() && result.correctDecision() == AdmissionDecision.ADMIT);
         assertEquals(AdmissionDecision.REJECT, result.correctDecision());
     }
 

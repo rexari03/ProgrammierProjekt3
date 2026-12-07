@@ -37,19 +37,11 @@ public enum GameStage {
         return displayName;
     }
 
-    public String getName() {
-        return displayName;
-    }
-
     public Difficulty getDifficulty() {
         return difficulty;
     }
 
     public int getControlCaseCount() {
-        return controlCaseCount;
-    }
-
-    public int getTicketCount() {
         return controlCaseCount;
     }
 

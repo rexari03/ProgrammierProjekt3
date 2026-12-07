@@ -5,26 +5,8 @@ import java.util.Objects;
 public record ValidationRule(FeatureType type, String expectedValue, String explanation) {
     public ValidationRule {
         Objects.requireNonNull(type, "type");
-        Objects.requireNonNull(expectedValue, "expectedValue");
-        Objects.requireNonNull(explanation, "explanation");
-        if (expectedValue.isBlank()) {
-            throw new IllegalArgumentException("expectedValue darf nicht leer sein");
-        }
-        if (explanation.isBlank()) {
-            throw new IllegalArgumentException("explanation darf nicht leer sein");
-        }
-    }
-
-    public FeatureType getType() {
-        return type;
-    }
-
-    public String getExpectedValue() {
-        return expectedValue;
-    }
-
-    public String getExplanation() {
-        return explanation;
+        DomainChecks.requireText(expectedValue, "expectedValue");
+        DomainChecks.requireText(explanation, "explanation");
     }
 
     public boolean validate(TicketFeature feature) {

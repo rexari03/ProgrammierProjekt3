@@ -1,6 +1,5 @@
 package de.gatekeeper.domain;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -21,15 +20,11 @@ public final class GameRound {
 
     public GameRound(GameStage stage, List<ControlCase> controlCases) {
         this.stage = Objects.requireNonNull(stage, "stage");
-        Objects.requireNonNull(controlCases, "controlCases");
-        var copy = new ArrayList<ControlCase>(controlCases.size());
-        for (ControlCase controlCase : controlCases) {
-            copy.add(Objects.requireNonNull(controlCase, "controlCase"));
-        }
+        List<ControlCase> copy = List.copyOf(controlCases);
         if (copy.size() > stage.getControlCaseCount()) {
             throw new IllegalArgumentException("Zu viele Kontrollfälle für die Spielstufe");
         }
-        this.controlCases = List.copyOf(copy);
+        this.controlCases = copy;
         this.timer = new TicketTimer(stage.getTimeLimitPerTicketSeconds());
         this.state = GameState.RUNNING;
         this.remainingLives = stage.getStartingLives();
@@ -72,12 +67,9 @@ public final class GameRound {
         if (state != GameState.RUNNING) {
             throw new IllegalStateException("Eine Entscheidung ist nur während des laufenden Spiels möglich");
         }
-        score += result.getScoreChange();
-        remainingLives += result.getLivesChange();
-        if (remainingLives < 0) {
-            remainingLives = 0;
-        }
-        if (result.isDecisionCorrect()) {
+        score += result.scoreChange();
+        remainingLives = Math.max(0, remainingLives + result.livesChange());
+        if (result.decisionCorrect()) {
             correctDecisions++;
         } else {
             incorrectDecisions++;

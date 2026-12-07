@@ -26,20 +26,24 @@ loop Solange Tickets und Leben vorhanden sind
         Der Timer läuft während der Ticketprüfung.
     end note
 
-    Controller -> Round: hasTimerExpired()
-    Round -> Timer: hasExpired()
-    Timer --> Round: expired
-    Round --> Controller: expired
-    alt Ticketzeit abgelaufen
+    alt Ticketzeit läuft vor der Entscheidung ab
+        Timer --> Controller: expired
+        Controller -> Round: applyTimeout()
         note over Controller, Round
-            Das Ticket wird nicht gewertet.
-            Weiter mit Sequenzdiagramm 3.
+            Timeout kostet ein Leben; das Ticket wird nicht gewertet.
+            Bei verbleibenden Leben folgt der nächste Fall.
+            Bei null Leben endet die Runde.
         end note
-        break Runde beenden
+        alt Keine Leben übrig
+            break Runde beenden
+            end
+        else Leben übrig
+            note right of Round: Schleife fährt mit dem nächsten Fall fort.
         end
-    else Entscheidung rechtzeitig
+    else Entscheidung trifft innerhalb der Ticketzeit ein
         Spieler -> Window: ADMIT oder REJECT wählen
         Window -> Controller: makeDecision(decision)
+        Controller -> Timer: stop()
         Controller -> Validation: evaluateDecision(case, stage, decision)
         Validation --> Controller: DecisionResult
         Controller -> Round: applyResult(result)
@@ -48,5 +52,5 @@ loop Solange Tickets und Leben vorhanden sind
     end
 end
 
-ref over Controller, Round: Bei Zeitablauf, null Leben oder nach dem letzten Ticket\nRundenabschluss anzeigen\n(siehe Sequenzdiagramm 3)
+ref over Controller, Round: Bei null Leben oder nach dem letzten Fall\nRundenabschluss anzeigen\n(siehe Sequenzdiagramm 3)
 @enduml

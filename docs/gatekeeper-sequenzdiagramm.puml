@@ -4,30 +4,16 @@ hide footbox
 autonumber
 
 actor Spieler
+participant "darkIT-Host" as Host
+participant "GatekeeperPanel" as Panel
 participant "GameWindow" as Window
 participant "MainMenuView" as Menu
-participant "SettingsView" as Settings
 participant "GameController" as Controller
-participant "SoundManager" as Sound
 participant "GameRound" as Round
 
-Controller -> Window: display(mainMenuView)
+Host -> Panel: GatekeeperPanel(onExit)
+Panel -> Window: display(mainMenuView)
 Window --> Spieler: Hauptmenü anzeigen
-
-opt Ton einstellen
-    Spieler -> Menu: openSettings()
-    Menu -> Controller: openSettings()
-    Controller -> Window: display(settingsView)
-    Window --> Spieler: Einstellungen anzeigen
-    Spieler -> Settings: toggleSound()
-    Settings -> Controller: toggleSound()
-    Controller -> Sound: toggle()
-    Sound --> Controller: soundEnabled
-    Controller --> Settings: Einstellung aktualisieren
-    Spieler -> Settings: goBack()
-    Settings -> Controller: showScreen(MAIN_MENU)
-    Controller -> Window: display(mainMenuView)
-end
 
 Spieler -> Menu: startNewGame()
 Menu -> Controller: showScreen(STAGE_SELECTION)
@@ -36,7 +22,16 @@ Window --> Spieler: Spielstufe auswählen
 Spieler -> Window: Spielstufe wählen
 Window -> Controller: startNewRound(stage)
 create Round
-Controller -> Round: GameRound(stage)
+Controller -> Round: GameRound(stage) / frischer Zustand
 Controller -> Window: display(gameView)
 Window --> Spieler: Spielansicht anzeigen
+
+note over Host, Panel
+    darkIT bettet GatekeeperPanel als JPanel ein.
+    Der Host stellt onExit als Rückruf zu seinem Menü bereit.
+    Zum erneuten Start öffnet der Host Gatekeeper erneut;
+    eine neue Runde beginnt mit frischem Zustand.
+    Für lokale Tests umschließt LocalGameLauncher
+    das Panel mit einem JFrame.
+end note
 @enduml

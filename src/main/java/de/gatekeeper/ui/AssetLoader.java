@@ -30,6 +30,13 @@ public final class AssetLoader {
         TICKET_PAPER("tickets/paper_ticket_template.png"),
         TICKET_SMARTPHONE("tickets/smartphone_ticket_template.png"),
         TICKET_SECURITY_BADGE("tickets/security_badge_template.png"),
+        MENU_BANNER("ui/menu_banner.png"),
+        ICON_PLAY("ui/icon_play.png"),
+        ICON_RULES("ui/icon_rules.png"),
+        ICON_SETTINGS("ui/icon_settings.png"),
+        ICON_PAUSE("ui/icon_pause.png"),
+        ICON_EXIT("ui/icon_exit.png"),
+        ICON_CLOCK("ui/icon_clock.png"),
         ICON_ALLOW("ui/icon_allow.png"),
         ICON_REJECT("ui/icon_reject.png"),
         ICON_HEART_FULL("ui/icon_heart_full.png"),
@@ -78,7 +85,15 @@ public final class AssetLoader {
     }
 
     public ImageIcon loadIcon(ImageAsset asset, int size) {
-        return new ImageIcon(scaleNearestNeighbor(load(asset), size, size));
+        return loadIcon(asset, size, size);
+    }
+
+    public ImageIcon loadIcon(ImageAsset asset, int width, int height) {
+        return new ImageIcon(scaleNearestNeighbor(load(asset), width, height));
+    }
+
+    public ImageIcon loadStageThumbnail(GameStage stage, int width, int height) {
+        return new ImageIcon(scaleNearestNeighbor(loadStageBackground(stage), width, height));
     }
 
     /**

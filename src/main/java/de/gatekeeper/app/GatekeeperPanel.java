@@ -4,11 +4,13 @@ import de.gatekeeper.controller.GameController;
 import de.gatekeeper.controller.ScreenType;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.service.GameSessionService;
+import de.gatekeeper.ui.AssetLoader;
 import de.gatekeeper.ui.GameView;
 import de.gatekeeper.ui.MainMenuView;
 import de.gatekeeper.ui.PauseView;
 import de.gatekeeper.ui.RulesView;
 import de.gatekeeper.ui.SettingsView;
+import de.gatekeeper.ui.SoundPlayer;
 import de.gatekeeper.ui.StageSelectionView;
 
 import javax.swing.JPanel;
@@ -26,24 +28,29 @@ public final class GatekeeperPanel extends JPanel {
 
     private final CardLayout cards = new CardLayout();
     private final GameController controller;
+    private final AssetLoader assetLoader = new AssetLoader();
+    private final SoundPlayer soundPlayer;
     private final Runnable onExit;
     private Component gameView;
 
     public GatekeeperPanel(Runnable onExit) {
         this.onExit = Objects.requireNonNull(onExit, "onExit");
         this.controller = new GameController(new GameSessionService());
+        this.soundPlayer = new SoundPlayer(assetLoader, controller::isSoundEnabled);
         setLayout(cards);
 
         add(new MainMenuView(
+                assetLoader,
                 this::showStageSelection,
                 this::showRules,
                 this::showSettings,
                 this::exit),
                 MAIN_MENU);
-        add(new StageSelectionView(this::startGame, this::showMainMenu), STAGE_SELECTION);
-        add(new RulesView(this::closeRules), RULES);
-        add(new SettingsView(controller::isSoundEnabled, controller::toggleSound, this::closeSettings), SETTINGS);
-        add(new PauseView(this::resumeGame, this::showMainMenu, this::showRules), PAUSE);
+        add(new StageSelectionView(assetLoader, this::startGame, this::showMainMenu), STAGE_SELECTION);
+        add(new RulesView(assetLoader, this::closeRules), RULES);
+        add(new SettingsView(assetLoader, controller::isSoundEnabled, this::toggleSound, this::closeSettings),
+                SETTINGS);
+        add(new PauseView(assetLoader, this::resumeGame, this::showMainMenu, this::showRules), PAUSE);
         cards.show(this, MAIN_MENU);
     }
 
@@ -53,6 +60,7 @@ public final class GatekeeperPanel extends JPanel {
     }
 
     private void showMainMenu() {
+        soundPlayer.stopStadiumAmbience();
         controller.returnToMenu();
         if (gameView != null) {
             remove(gameView);
@@ -84,16 +92,24 @@ public final class GatekeeperPanel extends JPanel {
     }
 
     private void pauseGame() {
+        soundPlayer.stopStadiumAmbience();
         controller.pause();
         cards.show(this, PAUSE);
     }
 
     private void resumeGame() {
         controller.resume();
+        soundPlayer.startStadiumAmbience();
         cards.show(this, GAME);
     }
 
+    private void toggleSound() {
+        controller.toggleSound();
+        soundPlayer.syncSoundState();
+    }
+
     private void exit() {
+        soundPlayer.close();
         controller.quitGame();
         onExit.run();
     }
@@ -116,13 +132,16 @@ public final class GatekeeperPanel extends JPanel {
             remove(gameView);
         }
         gameView = new GameView(
+                assetLoader,
+                soundPlayer,
                 session,
                 this::showMainMenu,
                 this::showRules,
                 this::pauseGame,
-                controller::toggleSound,
+                this::toggleSound,
                 controller::isSoundEnabled);
         add(gameView, GAME);
+        soundPlayer.startStadiumAmbience();
         revalidate();
         cards.show(this, GAME);
     }

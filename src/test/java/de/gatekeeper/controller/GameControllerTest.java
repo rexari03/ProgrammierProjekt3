@@ -92,24 +92,24 @@ class GameControllerTest {
         GameController controller = newController(scheduler);
         controller.startNewGame(GameStage.OBERLIGA);
 
-        // Oberliga hat 5 Faelle: 3 ADMIT, danach 2 REJECT
         for (int i = 0; i < 3; i++) {
-            DecisionResult res = controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow();
+            AdmissionDecision expected = expectedDecision(controller);
+            DecisionResult res = controller.makeDecision(expected).orElseThrow();
             assertTrue(res.decisionCorrect());
             assertEquals(ScreenType.FEEDBACK, controller.getCurrentScreen());
             // Konkurrierende zweite Entscheidung auf demselben Fall wird ignoriert
-            assertTrue(controller.makeDecision(AdmissionDecision.REJECT).isEmpty());
+            assertTrue(controller.makeDecision(opposite(expected)).isEmpty());
             assertTrue(controller.goToNextTicket().isPresent());
             assertEquals(30, controller.getCurrentRound().orElseThrow()
                     .getTicketTimer().getRemainingTimeSeconds());
         }
 
         // Fall 4 falsch beantworten -> -1 Leben, danach Fall 5 richtig -> Runde endet
-        DecisionResult wrong = controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow();
+        DecisionResult wrong = controller.makeDecision(opposite(expectedDecision(controller))).orElseThrow();
         assertFalse(wrong.decisionCorrect());
         assertTrue(controller.goToNextTicket().isPresent());
 
-        DecisionResult last = controller.makeDecision(AdmissionDecision.REJECT).orElseThrow();
+        DecisionResult last = controller.makeDecision(expectedDecision(controller)).orElseThrow();
         assertTrue(last.decisionCorrect());
         assertTrue(controller.goToNextTicket().isEmpty());
 
@@ -186,10 +186,10 @@ class GameControllerTest {
 
         // 4 regulaere Faelle: 3 richtig, 1 falsch -> 2 Leben uebrig vor Ticket 5
         for (int i = 0; i < 3; i++) {
-            assertTrue(controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow().decisionCorrect());
+            assertTrue(controller.makeDecision(expectedDecision(controller)).orElseThrow().decisionCorrect());
             assertTrue(controller.goToNextTicket().isPresent());
         }
-        assertFalse(controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow().decisionCorrect());
+        assertFalse(controller.makeDecision(opposite(expectedDecision(controller))).orElseThrow().decisionCorrect());
         assertTrue(controller.goToNextTicket().isPresent());
         assertEquals(2, round.getRemainingLives());
         assertEquals(5, round.getCurrentTicketNumber());
@@ -202,6 +202,17 @@ class GameControllerTest {
         assertEquals(1, result.remainingLives());
         assertEquals(1, round.getTimedOutCases());
         assertEquals(30, result.totalScore());
+    }
+
+    private static AdmissionDecision expectedDecision(GameController controller) {
+        GameStage stage = controller.getCurrentRound().orElseThrow().getStage();
+        return new TicketValidationService()
+                .evaluateDecision(controller.getCurrentControlCase().orElseThrow(), stage, AdmissionDecision.ADMIT)
+                .correctDecision();
+    }
+
+    private static AdmissionDecision opposite(AdmissionDecision decision) {
+        return decision == AdmissionDecision.ADMIT ? AdmissionDecision.REJECT : AdmissionDecision.ADMIT;
     }
 
     private static GameController newController(FakeScheduler scheduler) {

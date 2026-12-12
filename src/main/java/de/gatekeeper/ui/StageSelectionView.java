@@ -30,9 +30,8 @@ public final class StageSelectionView extends JPanel {
         Objects.requireNonNull(onStageSelected, "onStageSelected");
         Objects.requireNonNull(onBack, "onBack");
 
-        setBackground(PixelTheme.BG_DARK);
+        UiControls.configureScreen(this, 14, 20, 28);
         setLayout(new BorderLayout(14, 18));
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 18, 28));
 
         add(buildHeader(), BorderLayout.NORTH);
 
@@ -96,7 +95,7 @@ public final class StageSelectionView extends JPanel {
         JPanel titles = new JPanel(new GridLayout(2, 1, 0, 2));
         titles.setOpaque(false);
 
-        JLabel difficulty = new JLabel(difficultyLabel(stage.getDifficulty()), SwingConstants.CENTER);
+        JLabel difficulty = new JLabel(stage.getDifficulty().getDisplayName(), SwingConstants.CENTER);
         difficulty.setFont(PixelTheme.FONT_HEADING);
         difficulty.setForeground(PixelTheme.TEXT_LIGHT);
         titles.add(difficulty);
@@ -130,14 +129,6 @@ public final class StageSelectionView extends JPanel {
             case EASY -> PixelTheme.ACCENT_GREEN;
             case MEDIUM -> PixelTheme.ACCENT_AMBER;
             case HARD -> PixelTheme.ACCENT_RED;
-        };
-    }
-
-    private static String difficultyLabel(Difficulty difficulty) {
-        return switch (difficulty) {
-            case EASY -> "Einfach";
-            case MEDIUM -> "Mittel";
-            case HARD -> "Schwer";
         };
     }
 

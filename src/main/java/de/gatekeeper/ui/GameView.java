@@ -37,7 +37,13 @@ public final class GameView extends JPanel {
     private static final ImageAsset[] FAN_SPRITES = {
             ImageAsset.FAN_CASUAL_01,
             ImageAsset.FAN_CASUAL_02,
-            ImageAsset.FAN_SUPPORTER_03
+            ImageAsset.FAN_SUPPORTER_03,
+            ImageAsset.FAN_JERSEY_04,
+            ImageAsset.FAN_CAP_05,
+            ImageAsset.FAN_SENIOR_06,
+            ImageAsset.FAN_VIP_09,
+            ImageAsset.FAN_BEANIE_07,
+            ImageAsset.FAN_SCARF_08
     };
 
     private final AssetLoader assets;
@@ -111,7 +117,7 @@ public final class GameView extends JPanel {
         timeBox.setForeground(remainingSeconds <= 5 ? PixelTheme.ACCENT_RED : PixelTheme.ACCENT_AMBER);
 
         fanHeaderLabel.setText("Fan: " + controlCase.fan().name());
-        ImageAsset fanSprite = selectFanSprite(controlCase, round.getCurrentTicketNumber());
+        ImageAsset fanSprite = selectFanSprite(controlCase, stage, round.getCurrentTicketNumber());
         fanScene.setImages(assets.loadStageBackground(stage), assets.load(fanSprite));
         fanDialogLabel.setText("<html><div style='width:280px; text-align:center;'>"
                 + "„" + UiControls.escapeHtml(controlCase.dialog()) + "“</div></html>");
@@ -285,11 +291,11 @@ public final class GameView extends JPanel {
         return decisions;
     }
 
-    private static ImageAsset selectFanSprite(ControlCase controlCase, int ticketNumber) {
+    private static ImageAsset selectFanSprite(ControlCase controlCase, GameStage stage, int ticketNumber) {
         if (controlCase.fan().name().startsWith("Techniker")) {
             return ImageAsset.TECHNICIAN_SUSPICIOUS;
         }
-        int index = Math.floorMod(Math.max(0, ticketNumber - 1), FAN_SPRITES.length);
+        int index = Math.floorMod(stage.ordinal() * 3 + Math.max(0, ticketNumber - 1), FAN_SPRITES.length);
         return FAN_SPRITES[index];
     }
 

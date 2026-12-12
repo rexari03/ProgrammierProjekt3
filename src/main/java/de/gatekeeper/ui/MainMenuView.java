@@ -20,8 +20,10 @@ import java.util.Objects;
 public final class MainMenuView extends JPanel {
     private static final ImageAsset[] SHOWCASE_SPRITES = {
             ImageAsset.FAN_CASUAL_01,
-            ImageAsset.FAN_CASUAL_02,
-            ImageAsset.FAN_SUPPORTER_03,
+            ImageAsset.FAN_JERSEY_04,
+            ImageAsset.FAN_CAP_05,
+            ImageAsset.FAN_BEANIE_07,
+            ImageAsset.FAN_SENIOR_06,
             ImageAsset.TECHNICIAN_SUSPICIOUS
     };
 

@@ -3,6 +3,8 @@ package de.gatekeeper.app;
 import de.gatekeeper.controller.GameController;
 import de.gatekeeper.controller.ScreenType;
 import de.gatekeeper.domain.GameStage;
+import de.gatekeeper.domain.TicketValidationService;
+import de.gatekeeper.service.ControlCaseCatalog;
 import de.gatekeeper.service.GameSessionService;
 import de.gatekeeper.ui.AssetLoader;
 import de.gatekeeper.ui.GameView;
@@ -12,6 +14,7 @@ import de.gatekeeper.ui.RulesView;
 import de.gatekeeper.ui.SettingsView;
 import de.gatekeeper.ui.SoundPlayer;
 import de.gatekeeper.ui.StageSelectionView;
+import de.gatekeeper.ui.SwingTickScheduler;
 
 import javax.swing.JPanel;
 import java.awt.CardLayout;
@@ -36,7 +39,11 @@ public final class GatekeeperPanel extends JPanel {
 
     public GatekeeperPanel(Runnable onExit) {
         this.onExit = Objects.requireNonNull(onExit, "onExit");
-        this.controller = new GameController(new GameSessionService());
+        this.controller = new GameController(
+                new GameSessionService(),
+                new ControlCaseCatalog(),
+                new TicketValidationService(),
+                new SwingTickScheduler());
         this.soundPlayer = new SoundPlayer(assetLoader, controller::isSoundEnabled);
         this.pauseView = new PauseView(assetLoader, this::resumeGame, this::showMainMenu, this::showRules);
         setLayout(cards);

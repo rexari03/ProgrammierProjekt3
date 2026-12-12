@@ -13,6 +13,9 @@ public final class GameRound {
     private int currentTicketNumber;
     private int correctDecisions;
     private int incorrectDecisions;
+    private int timedOutCases;
+    private ControlCase currentControlCase;
+    private boolean currentCaseResolved = true;
 
     public GameRound(GameStage stage) {
         this(stage, List.of());
@@ -54,6 +57,10 @@ public final class GameRound {
         return incorrectDecisions;
     }
 
+    public int getTimedOutCases() {
+        return timedOutCases;
+    }
+
     public GameStage getStage() {
         return stage;
     }
@@ -62,11 +69,29 @@ public final class GameRound {
         return timer;
     }
 
+    public ControlCase getCurrentControlCase() {
+        return currentControlCase;
+    }
+
+    public boolean isCurrentCaseResolved() {
+        return currentCaseResolved;
+    }
+
+    public boolean isOutOfLives() {
+        return remainingLives == 0;
+    }
+
+    public boolean hasMoreControlCases() {
+        return remainingLives > 0 && currentTicketNumber < controlCases.size();
+    }
+
     public void applyResult(DecisionResult result) {
         Objects.requireNonNull(result, "result");
         if (state != GameState.RUNNING) {
             throw new IllegalStateException("Eine Entscheidung ist nur während des laufenden Spiels möglich");
         }
+        currentCaseResolved = true;
+        timer.pause();
         score += result.scoreChange();
         remainingLives = Math.max(0, remainingLives + result.livesChange());
         if (result.decisionCorrect()) {
@@ -74,6 +99,22 @@ public final class GameRound {
         } else {
             incorrectDecisions++;
         }
+    }
+
+    /**
+     * Verarbeitet ein abgelaufenes Ticket-Zeitlimit genau einmal und zieht ein Leben ab,
+     * ohne die Zähler für richtige oder falsche Ticketentscheidungen zu verändern.
+     */
+    public boolean applyTimeout() {
+        if (state != GameState.RUNNING || currentControlCase == null
+                || currentCaseResolved || !timer.hasExpired()) {
+            return false;
+        }
+        currentCaseResolved = true;
+        timer.pause();
+        remainingLives = Math.max(0, remainingLives - 1);
+        timedOutCases++;
+        return true;
     }
 
     public ControlCase nextControlCase() {
@@ -86,11 +127,12 @@ public final class GameRound {
         if (currentTicketNumber >= controlCases.size()) {
             throw new IllegalStateException("Keine weiteren Kontrollfälle verfügbar");
         }
-        ControlCase controlCase = controlCases.get(currentTicketNumber);
+        currentControlCase = controlCases.get(currentTicketNumber);
         currentTicketNumber++;
+        currentCaseResolved = false;
         timer.reset();
         timer.start();
-        return controlCase;
+        return currentControlCase;
     }
 
     public boolean hasTimerExpired() {
@@ -104,7 +146,9 @@ public final class GameRound {
 
     public void resume() {
         state = state.transitionTo(GameState.RUNNING);
-        timer.resume();
+        if (!currentCaseResolved && !timer.hasExpired()) {
+            timer.resume();
+        }
     }
 
     public void simulateTerminalDisruption() {
@@ -117,7 +161,9 @@ public final class GameRound {
 
     public void restoreTerminal() {
         state = state.transitionTo(GameState.RUNNING);
-        timer.resume();
+        if (!currentCaseResolved && !timer.hasExpired()) {
+            timer.resume();
+        }
     }
 
     public RoundResult finish() {

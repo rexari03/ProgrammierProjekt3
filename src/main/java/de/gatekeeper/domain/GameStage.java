@@ -3,14 +3,37 @@ package de.gatekeeper.domain;
 import java.util.List;
 
 public enum GameStage {
-    OBERLIGA("Oberliga", Difficulty.EASY, 5, 30,
-            List.of(FeatureType.EVENT, FeatureType.DATE, FeatureType.BARCODE_QR_CODE)),
-    REGIONALLIGA("Regionalliga", Difficulty.MEDIUM, 10, 20,
-            List.of(FeatureType.EVENT, FeatureType.DATE, FeatureType.BARCODE_QR_CODE,
-                    FeatureType.SENDER, FeatureType.URL)),
-    BUNDESLIGA("Bundesliga", Difficulty.HARD, 15, 15,
-            List.of(FeatureType.EVENT, FeatureType.DATE, FeatureType.BARCODE_QR_CODE,
-                    FeatureType.SENDER, FeatureType.URL, FeatureType.SECURITY_FEATURE));
+    OBERLIGA("Oberliga", Difficulty.EASY, 5, 30, List.of(
+            new ValidationRule(FeatureType.EVENT, "Oberliga-Cup: SV Nord - FC Süd",
+                    "Das Event auf dem Ticket stimmt nicht mit dem Oberliga-Cup überein."),
+            new ValidationRule(FeatureType.DATE, "18.10.2026",
+                    "Das Datum auf dem Ticket ist ungültig oder abgelaufen."),
+            new ValidationRule(FeatureType.BARCODE_QR_CODE, "prefix:OL-",
+                    "Der Oberliga-Barcode fehlt oder hat ein ungültiges Format."))),
+    REGIONALLIGA("Regionalliga", Difficulty.MEDIUM, 10, 20, List.of(
+            new ValidationRule(FeatureType.EVENT, "Regionalliga-Derby: SC West - VfL Ost",
+                    "Das Event auf dem Ticket stimmt nicht mit dem Regionalliga-Derby überein."),
+            new ValidationRule(FeatureType.DATE, "25.10.2026",
+                    "Das Datum passt nicht zum heutigen Regionalliga-Spieltag."),
+            new ValidationRule(FeatureType.BARCODE_QR_CODE, "prefix:RL-",
+                    "Der Regionalliga-Code fehlt oder hat ein ungültiges Format."),
+            new ValidationRule(FeatureType.SENDER, "tickets@regionalliga-arena.de",
+                    "Die Absenderadresse gehört nicht zum offiziellen Ticketanbieter."),
+            new ValidationRule(FeatureType.URL, "prefix:https://tickets.regionalliga-arena.de/",
+                    "Die Internetadresse ist verdächtig oder gehört nicht zur offiziellen Arena-Domain."))),
+    BUNDESLIGA("Bundesliga", Difficulty.HARD, 15, 15, List.of(
+            new ValidationRule(FeatureType.EVENT, "Bundesliga-Topspiel: FC Berlin - SV München",
+                    "Das Event auf dem Ticket stimmt nicht mit dem Bundesliga-Topspiel überein."),
+            new ValidationRule(FeatureType.DATE, "01.11.2026",
+                    "Das Ticketdatum ist ungültig oder abgelaufen."),
+            new ValidationRule(FeatureType.BARCODE_QR_CODE, "prefix:BL-",
+                    "Der Bundesliga-Code fehlt oder hat ein ungültiges Format."),
+            new ValidationRule(FeatureType.SENDER, "einlass@bundesliga-arena.de",
+                    "Die Absenderadresse gehört nicht zum offiziellen Einlass-System."),
+            new ValidationRule(FeatureType.URL, "prefix:https://einlass.bundesliga-arena.de/",
+                    "Die Internetadresse ist eine Phishing-URL außerhalb der offiziellen Arena-Domain."),
+            new ValidationRule(FeatureType.SECURITY_FEATURE, "Hologramm OK",
+                    "Das Sicherheitsmerkmal (Hologramm) fehlt oder ist ungültig.")));
 
     public static final int STARTING_LIVES = 3;
     public static final int POINTS_PER_CORRECT_DECISION = 10;
@@ -22,15 +45,12 @@ public enum GameStage {
     private final List<ValidationRule> validationRules;
 
     GameStage(String displayName, Difficulty difficulty, int controlCaseCount,
-              int timeLimitPerTicketSeconds, List<FeatureType> requiredFeatureTypes) {
+              int timeLimitPerTicketSeconds, List<ValidationRule> validationRules) {
         this.displayName = displayName;
         this.difficulty = difficulty;
         this.controlCaseCount = controlCaseCount;
         this.timeLimitPerTicketSeconds = timeLimitPerTicketSeconds;
-        this.validationRules = requiredFeatureTypes.stream()
-                .map(type -> new ValidationRule(type, "*",
-                        "Das Ticketmerkmal " + type.name() + " muss vorhanden und plausibel sein"))
-                .toList();
+        this.validationRules = List.copyOf(validationRules);
     }
 
     public String getDisplayName() {

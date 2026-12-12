@@ -50,4 +50,8 @@ public final class TicketTimer {
     public boolean hasExpired() {
         return remainingTimeSeconds <= 0;
     }
+
+    public boolean isRunning() {
+        return running;
+    }
 }

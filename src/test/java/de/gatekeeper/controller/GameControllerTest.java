@@ -1,9 +1,18 @@
 package de.gatekeeper.controller;
 
-import de.gatekeeper.domain.GameState;
+import de.gatekeeper.domain.AdmissionDecision;
+import de.gatekeeper.domain.DecisionResult;
+import de.gatekeeper.domain.GameRound;
 import de.gatekeeper.domain.GameStage;
+import de.gatekeeper.domain.GameState;
+import de.gatekeeper.domain.RoundResult;
+import de.gatekeeper.domain.TicketValidationService;
+import de.gatekeeper.service.ControlCaseCatalog;
 import de.gatekeeper.service.GameSessionService;
+import de.gatekeeper.service.TickScheduler;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,21 +20,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameControllerTest {
     @Test
-    void pauseAndResumeKeepTheCurrentStage() {
-        GameController controller = new GameController(new GameSessionService());
+    void pauseAndResumeKeepTheCurrentStageAndFreezeRemainingTime() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
 
         controller.startNewGame(GameStage.REGIONALLIGA);
-        controller.pause();
+        GameRound round = controller.getCurrentRound().orElseThrow();
+        assertEquals(20, round.getTicketTimer().getRemainingTimeSeconds());
 
-        assertEquals(GameState.PAUSED,
-                controller.getCurrentSession().orElseThrow().state());
+        scheduler.tickSeconds(7);
+        assertEquals(13, round.getTicketTimer().getRemainingTimeSeconds());
+
+        controller.pause();
+        assertEquals(GameState.PAUSED, controller.getCurrentSession().orElseThrow().state());
         assertEquals(ScreenType.PAUSE, controller.getCurrentScreen());
+        assertFalse(round.getTicketTimer().isRunning());
+
+        scheduler.tickSeconds(5);
+        assertEquals(13, round.getTicketTimer().getRemainingTimeSeconds());
 
         controller.resume();
-
-        assertEquals(GameState.RUNNING,
-                controller.getCurrentSession().orElseThrow().state());
+        assertEquals(GameState.RUNNING, controller.getCurrentSession().orElseThrow().state());
         assertEquals(ScreenType.GAME, controller.getCurrentScreen());
+        assertTrue(round.getTicketTimer().isRunning());
+
+        scheduler.tickSeconds(3);
+        assertEquals(10, round.getTicketTimer().getRemainingTimeSeconds());
     }
 
     @Test
@@ -34,20 +54,18 @@ class GameControllerTest {
         controller.startNewRound(GameStage.OBERLIGA);
 
         controller.openRules();
-
-        assertEquals(GameState.RUNNING,
-                controller.getCurrentSession().orElseThrow().state());
+        assertEquals(GameState.RUNNING, controller.getCurrentSession().orElseThrow().state());
         assertEquals(ScreenType.RULES, controller.getCurrentScreen());
 
         controller.closeRules();
-
         assertEquals(ScreenType.GAME, controller.getCurrentScreen());
         assertTrue(controller.getCurrentSession().isPresent());
     }
 
     @Test
-    void soundAndMenuNavigationAreCoordinatedByTheController() {
-        GameController controller = new GameController(new GameSessionService());
+    void soundAndMenuNavigationAreCoordinatedAndTimerStopsOnQuit() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
 
         assertTrue(controller.isSoundEnabled());
         assertFalse(controller.toggleSound());
@@ -58,8 +76,159 @@ class GameControllerTest {
         controller.closeSettings();
         assertEquals(ScreenType.MAIN_MENU, controller.getCurrentScreen());
 
+        controller.startNewGame(GameStage.OBERLIGA);
+        assertFalse(scheduler.closed.get());
         controller.quitGame();
+
+        assertTrue(scheduler.closed.get());
         assertTrue(controller.getCurrentSession().isEmpty());
+        assertTrue(controller.getCurrentRound().isEmpty());
         assertEquals(ScreenType.MAIN_MENU, controller.getCurrentScreen());
+    }
+
+    @Test
+    void fullRoundUpdatesScoreLivesFeedbackAndFinishesAfterLastTicket() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
+        controller.startNewGame(GameStage.OBERLIGA);
+
+        // Oberliga hat 5 Faelle: 3 ADMIT, danach 2 REJECT
+        for (int i = 0; i < 3; i++) {
+            DecisionResult res = controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow();
+            assertTrue(res.decisionCorrect());
+            assertEquals(ScreenType.FEEDBACK, controller.getCurrentScreen());
+            // Konkurrierende zweite Entscheidung auf demselben Fall wird ignoriert
+            assertTrue(controller.makeDecision(AdmissionDecision.REJECT).isEmpty());
+            assertTrue(controller.goToNextTicket().isPresent());
+            assertEquals(30, controller.getCurrentRound().orElseThrow()
+                    .getTicketTimer().getRemainingTimeSeconds());
+        }
+
+        // Fall 4 falsch beantworten -> -1 Leben, danach Fall 5 richtig -> Runde endet
+        DecisionResult wrong = controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow();
+        assertFalse(wrong.decisionCorrect());
+        assertTrue(controller.goToNextTicket().isPresent());
+
+        DecisionResult last = controller.makeDecision(AdmissionDecision.REJECT).orElseThrow();
+        assertTrue(last.decisionCorrect());
+        assertTrue(controller.goToNextTicket().isEmpty());
+
+        assertEquals(ScreenType.RESULT, controller.getCurrentScreen());
+        assertTrue(scheduler.closed.get());
+        RoundResult summary = controller.getLastRoundResult().orElseThrow();
+        assertEquals(40, summary.totalScore());
+        assertEquals(4, summary.correctDecisions());
+        assertEquals(1, summary.incorrectDecisions());
+        assertEquals(2, summary.remainingLives());
+    }
+
+    @Test
+    void timeoutDeductsOneLifeWithoutScoringAsDecisionAndEndsRoundAtZeroLives() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
+        controller.startNewGame(GameStage.BUNDESLIGA);
+        GameRound round = controller.getCurrentRound().orElseThrow();
+
+        // 15 Sekunden pro Ticket in Bundesliga -> 2 Timeouts lassen 1 Leben uebrig
+        scheduler.tickSeconds(15);
+        assertEquals(2, round.getRemainingLives());
+        assertEquals(2, round.getCurrentTicketNumber());
+        assertEquals(1, round.getTimedOutCases());
+        assertEquals(0, round.getCorrectDecisions());
+        assertEquals(0, round.getIncorrectDecisions());
+
+        scheduler.tickSeconds(15);
+        assertEquals(1, round.getRemainingLives());
+        assertEquals(3, round.getCurrentTicketNumber());
+
+        // 3. Timeout beendet die Runde sofort (0 Leben) und schliesst Timer
+        scheduler.tickSeconds(15);
+        assertEquals(0, round.getRemainingLives());
+        assertEquals(3, round.getTimedOutCases());
+        assertEquals(ScreenType.RESULT, controller.getCurrentScreen());
+        assertTrue(scheduler.closed.get());
+        assertTrue(controller.makeDecision(AdmissionDecision.ADMIT).isEmpty());
+    }
+
+    @Test
+    void ticksAreIgnoredWhileRulesOrFeedbackScreenIsOpen() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
+        controller.startNewGame(GameStage.OBERLIGA);
+        GameRound round = controller.getCurrentRound().orElseThrow();
+
+        scheduler.tickSeconds(5);
+        assertEquals(25, round.getTicketTimer().getRemainingTimeSeconds());
+
+        controller.openRules();
+        scheduler.tickSeconds(25);
+        assertEquals(25, round.getTicketTimer().getRemainingTimeSeconds());
+        assertEquals(3, round.getRemainingLives());
+
+        controller.closeRules();
+        scheduler.tickSeconds(5);
+        assertEquals(20, round.getTicketTimer().getRemainingTimeSeconds());
+
+        assertTrue(controller.makeDecision(AdmissionDecision.ADMIT).isPresent());
+        assertEquals(ScreenType.FEEDBACK, controller.getCurrentScreen());
+        scheduler.tickSeconds(30);
+        assertEquals(20, round.getTicketTimer().getRemainingTimeSeconds());
+        assertEquals(3, round.getRemainingLives());
+        assertEquals(0, round.getTimedOutCases());
+    }
+
+    @Test
+    void timeoutOnLastTicketFinishesRoundWithRemainingLife() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
+        controller.startNewGame(GameStage.OBERLIGA);
+        GameRound round = controller.getCurrentRound().orElseThrow();
+
+        // 4 regulaere Faelle: 3 richtig, 1 falsch -> 2 Leben uebrig vor Ticket 5
+        for (int i = 0; i < 3; i++) {
+            assertTrue(controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow().decisionCorrect());
+            assertTrue(controller.goToNextTicket().isPresent());
+        }
+        assertFalse(controller.makeDecision(AdmissionDecision.ADMIT).orElseThrow().decisionCorrect());
+        assertTrue(controller.goToNextTicket().isPresent());
+        assertEquals(2, round.getRemainingLives());
+        assertEquals(5, round.getCurrentTicketNumber());
+
+        // Timeout beim letzten Ticket beendet Runde mit 1 verbleibendem Leben
+        scheduler.tickSeconds(30);
+        assertEquals(ScreenType.RESULT, controller.getCurrentScreen());
+        assertTrue(scheduler.closed.get());
+        RoundResult result = controller.getLastRoundResult().orElseThrow();
+        assertEquals(1, result.remainingLives());
+        assertEquals(1, round.getTimedOutCases());
+        assertEquals(30, result.totalScore());
+    }
+
+    private static GameController newController(FakeScheduler scheduler) {
+        return new GameController(
+                new GameSessionService(),
+                new ControlCaseCatalog(),
+                new TicketValidationService(),
+                scheduler);
+    }
+
+    private static final class FakeScheduler implements TickScheduler {
+        private Runnable tick;
+        private final AtomicBoolean closed = new AtomicBoolean();
+
+        @Override
+        public AutoCloseable scheduleEverySecond(Runnable onTick) {
+            this.tick = onTick;
+            this.closed.set(false);
+            return () -> closed.set(true);
+        }
+
+        void tickSeconds(int seconds) {
+            for (int i = 0; i < seconds; i++) {
+                if (!closed.get()) {
+                    tick.run();
+                }
+            }
+        }
     }
 }

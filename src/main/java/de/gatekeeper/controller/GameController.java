@@ -1,28 +1,64 @@
 package de.gatekeeper.controller;
 
+import de.gatekeeper.domain.AdmissionDecision;
+import de.gatekeeper.domain.ControlCase;
+import de.gatekeeper.domain.DecisionResult;
+import de.gatekeeper.domain.GameRound;
 import de.gatekeeper.domain.GameSession;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.domain.GameState;
+import de.gatekeeper.domain.RoundResult;
+import de.gatekeeper.domain.TicketValidationService;
+import de.gatekeeper.service.ControlCaseCatalog;
 import de.gatekeeper.service.GameSessionService;
+import de.gatekeeper.service.TickScheduler;
 
 import java.util.Objects;
 import java.util.Optional;
 
 public final class GameController {
     private final GameSessionService sessionService;
+    private final ControlCaseCatalog controlCaseCatalog;
+    private final TicketValidationService validationService;
+    private final TickScheduler tickScheduler;
+
     private GameSession currentSession;
+    private GameRound currentRound;
     private GameState previousStateBeforePause;
+    private DecisionResult lastDecisionResult;
+    private RoundResult lastRoundResult;
+    private AutoCloseable activeTimerHandle;
+    private Runnable onStateChanged = () -> { };
     private boolean soundEnabled = true;
     private ScreenType currentScreen = ScreenType.MAIN_MENU;
     private ScreenType previousScreen = ScreenType.MAIN_MENU;
 
     public GameController(GameSessionService sessionService) {
+        this(sessionService, new ControlCaseCatalog(), new TicketValidationService(), TickScheduler.MANUAL);
+    }
+
+    public GameController(GameSessionService sessionService,
+                          ControlCaseCatalog controlCaseCatalog,
+                          TicketValidationService validationService,
+                          TickScheduler tickScheduler) {
         this.sessionService = Objects.requireNonNull(sessionService, "sessionService");
+        this.controlCaseCatalog = Objects.requireNonNull(controlCaseCatalog, "controlCaseCatalog");
+        this.validationService = Objects.requireNonNull(validationService, "validationService");
+        this.tickScheduler = Objects.requireNonNull(tickScheduler, "tickScheduler");
     }
 
     public GameSession startNewGame(GameStage stage) {
+        Objects.requireNonNull(stage, "stage");
+        stopTimer();
         currentSession = sessionService.startSession(stage);
+        currentRound = new GameRound(stage, controlCaseCatalog.loadCases(stage));
+        currentRound.nextControlCase();
         previousStateBeforePause = null;
+        lastDecisionResult = null;
+        lastRoundResult = null;
+        activeTimerHandle = Objects.requireNonNull(
+                tickScheduler.scheduleEverySecond(this::onTimerTick),
+                "timerHandle");
         showScreen(ScreenType.GAME);
         return currentSession;
     }
@@ -31,13 +67,90 @@ public final class GameController {
         return startNewGame(stage);
     }
 
+    public Optional<DecisionResult> makeDecision(AdmissionDecision decision) {
+        Objects.requireNonNull(decision, "decision");
+        if (currentRound == null || currentRound.getState() != GameState.RUNNING
+                || currentRound.isCurrentCaseResolved()) {
+            return Optional.empty();
+        }
+        ControlCase activeCase = currentRound.getCurrentControlCase();
+        DecisionResult result = validationService.evaluateDecision(
+                activeCase, currentRound.getStage(), decision);
+        currentRound.applyResult(result);
+        lastDecisionResult = result;
+        if (currentRound.isOutOfLives()) {
+            finishCurrentRound();
+        } else {
+            showScreen(ScreenType.FEEDBACK);
+        }
+        onStateChanged.run();
+        return Optional.of(result);
+    }
+
+    public Optional<ControlCase> goToNextTicket() {
+        if (currentRound == null) {
+            return Optional.empty();
+        }
+        if (!currentRound.hasMoreControlCases()) {
+            finishCurrentRound();
+            onStateChanged.run();
+            return Optional.empty();
+        }
+        ControlCase nextCase = currentRound.nextControlCase();
+        showScreen(ScreenType.GAME);
+        onStateChanged.run();
+        return Optional.of(nextCase);
+    }
+
+    public void onTimerTick() {
+        if (currentRound == null || currentScreen != ScreenType.GAME
+                || currentRound.getState() != GameState.RUNNING
+                || currentRound.isCurrentCaseResolved()) {
+            return;
+        }
+        currentRound.getTicketTimer().tick();
+        if (currentRound.hasTimerExpired() && currentRound.applyTimeout()) {
+            if (currentRound.hasMoreControlCases()) {
+                currentRound.nextControlCase();
+                showScreen(ScreenType.GAME);
+            } else {
+                finishCurrentRound();
+            }
+        }
+        onStateChanged.run();
+    }
+
     public Optional<GameSession> getCurrentSession() {
         return Optional.ofNullable(currentSession);
     }
 
+    public Optional<GameRound> getCurrentRound() {
+        return Optional.ofNullable(currentRound);
+    }
+
+    public Optional<ControlCase> getCurrentControlCase() {
+        return Optional.ofNullable(currentRound).map(GameRound::getCurrentControlCase);
+    }
+
+    public Optional<DecisionResult> getLastDecisionResult() {
+        return Optional.ofNullable(lastDecisionResult);
+    }
+
+    public Optional<RoundResult> getLastRoundResult() {
+        return Optional.ofNullable(lastRoundResult);
+    }
+
+    public void setOnStateChanged(Runnable onStateChanged) {
+        this.onStateChanged = Objects.requireNonNull(onStateChanged, "onStateChanged");
+    }
+
     public void returnToMenu() {
+        stopTimer();
         currentSession = null;
+        currentRound = null;
         previousStateBeforePause = null;
+        lastDecisionResult = null;
+        lastRoundResult = null;
         showScreen(ScreenType.MAIN_MENU);
     }
 
@@ -45,6 +158,9 @@ public final class GameController {
         if (currentSession != null) {
             previousStateBeforePause = currentSession.state();
             currentSession = currentSession.pause();
+        }
+        if (currentRound != null && currentRound.getState() == GameState.RUNNING) {
+            currentRound.pause();
         }
         showScreen(ScreenType.PAUSE);
         return currentSession;
@@ -56,6 +172,9 @@ public final class GameController {
                     ? currentSession.resume()
                     : currentSession.resume(previousStateBeforePause);
             previousStateBeforePause = null;
+        }
+        if (currentRound != null && currentRound.getState() == GameState.PAUSED) {
+            currentRound.resume();
         }
         showScreen(ScreenType.GAME);
         return currentSession;
@@ -107,5 +226,28 @@ public final class GameController {
 
     public void quitGame() {
         returnToMenu();
+    }
+
+    private void finishCurrentRound() {
+        stopTimer();
+        if (currentRound != null && !currentRound.isFinished()) {
+            lastRoundResult = currentRound.finish();
+        }
+        if (currentSession != null && currentSession.state() != GameState.FINISHED) {
+            currentSession = currentSession.finish();
+        }
+        showScreen(ScreenType.RESULT);
+    }
+
+    private void stopTimer() {
+        if (activeTimerHandle != null) {
+            try {
+                activeTimerHandle.close();
+            } catch (Exception ignored) {
+                // Shutdown cleanup should not break controller transitions.
+            } finally {
+                activeTimerHandle = null;
+            }
+        }
     }
 }

@@ -3,6 +3,7 @@ package de.gatekeeper.service;
 import de.gatekeeper.domain.AdmissionDecision;
 import de.gatekeeper.domain.ControlCase;
 import de.gatekeeper.domain.GameStage;
+import de.gatekeeper.domain.TicketValidationService;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -13,13 +14,13 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ControlCaseCatalogTest {
     @Test
-    void loadsExactCaseCountsAndExpectedMetadataForAllStages() throws Exception {
+    void loadsExactCaseCountsAndExpectedDecisionsForAllStages() throws Exception {
         ControlCaseCatalog catalog = new ControlCaseCatalog();
+        TicketValidationService validator = new TicketValidationService();
         Map<GameStage, List<AdmissionDecision>> expectedByStage = loadExpectedDecisions();
 
         for (GameStage stage : GameStage.values()) {
@@ -32,9 +33,11 @@ class ControlCaseCatalogTest {
             long rejectCount = expected.stream().filter(d -> d == AdmissionDecision.REJECT).count();
             assertTrue(admitCount >= 2 && rejectCount >= 2, "Mischung für " + stage);
 
-            for (ControlCase controlCase : cases) {
-                assertFalse(controlCase.dialog().isBlank());
-                assertFalse(controlCase.explanation().isBlank());
+            for (int i = 0; i < cases.size(); i++) {
+                AdmissionDecision actual = validator
+                        .evaluateDecision(cases.get(i), stage, AdmissionDecision.ADMIT)
+                        .correctDecision();
+                assertEquals(expected.get(i), actual, "Fall " + i + " in " + stage);
             }
         }
 

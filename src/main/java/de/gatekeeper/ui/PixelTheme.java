@@ -108,8 +108,8 @@ final class PixelTheme {
      * Zeichnet Pixel-Art-Grafiken (Hintergrund + optionales Charakter-Overlay) scharf per Nearest-Neighbor.
      */
     static final class PixelImagePanel extends JPanel {
-        private final BufferedImage background;
-        private final BufferedImage overlay;
+        private BufferedImage background;
+        private BufferedImage overlay;
 
         PixelImagePanel(BufferedImage background) {
             this(background, null);
@@ -119,6 +119,12 @@ final class PixelTheme {
             this.background = Objects.requireNonNull(background, "background");
             this.overlay = overlay;
             setOpaque(false);
+        }
+
+        void setImages(BufferedImage background, BufferedImage overlay) {
+            this.background = Objects.requireNonNull(background, "background");
+            this.overlay = overlay;
+            repaint();
         }
 
         @Override

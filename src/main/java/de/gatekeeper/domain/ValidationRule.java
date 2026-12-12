@@ -1,8 +1,11 @@
 package de.gatekeeper.domain;
 
+import java.util.Locale;
 import java.util.Objects;
 
 public record ValidationRule(FeatureType type, String expectedValue, String explanation) {
+    private static final String PREFIX_MARKER = "prefix:";
+
     public ValidationRule {
         Objects.requireNonNull(type, "type");
         DomainChecks.requireText(expectedValue, "expectedValue");
@@ -14,6 +17,14 @@ public record ValidationRule(FeatureType type, String expectedValue, String expl
         if (feature.type() != type) {
             return false;
         }
-        return "*".equals(expectedValue) || expectedValue.equalsIgnoreCase(feature.value());
+        if ("*".equals(expectedValue)) {
+            return true;
+        }
+        if (expectedValue.startsWith(PREFIX_MARKER)) {
+            String prefix = expectedValue.substring(PREFIX_MARKER.length()).toLowerCase(Locale.ROOT);
+            String value = feature.value().trim().toLowerCase(Locale.ROOT);
+            return value.startsWith(prefix) && value.length() > prefix.length();
+        }
+        return expectedValue.equalsIgnoreCase(feature.value().trim());
     }
 }

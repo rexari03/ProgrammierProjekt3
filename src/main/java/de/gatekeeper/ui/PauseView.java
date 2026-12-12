@@ -3,7 +3,6 @@ package de.gatekeeper.ui;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.ui.AssetLoader.ImageAsset;
 
-import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -12,7 +11,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.util.Objects;
 
@@ -42,14 +40,12 @@ public final class PauseView extends JPanel {
         Objects.requireNonNull(onBackToMenu, "onBackToMenu");
         Objects.requireNonNull(onRules, "onRules");
 
-        setBackground(PixelTheme.BG_DARK);
-        setLayout(new BorderLayout(12, 12));
-        setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        UiControls.configureScreen(this, 12, 12, 16);
 
         dimmedStageLabel = new JLabel("", SwingConstants.CENTER);
         dimmedTimeLabel = new JLabel("", assets.loadIcon(ImageAsset.ICON_CLOCK, 18), SwingConstants.CENTER);
         add(buildDimmedHeader(), BorderLayout.NORTH);
-        add(buildPauseCard(assets, onResume, onBackToMenu, onRules), BorderLayout.CENTER);
+        add(UiControls.wrapCentered(buildPauseCard(assets, onResume, onBackToMenu, onRules)), BorderLayout.CENTER);
         add(buildDimmedBottomBar(assets), BorderLayout.SOUTH);
 
         setStage(stage);
@@ -59,7 +55,7 @@ public final class PauseView extends JPanel {
     public void setStage(GameStage stage) {
         Objects.requireNonNull(stage, "stage");
         dimmedStageLabel.setText(stage.getDisplayName() + " - Runde 1/" + stage.getControlCaseCount());
-        dimmedTimeLabel.setText(String.format("Zeit: 00:%02d", stage.getTimeLimitPerTicketSeconds()));
+        dimmedTimeLabel.setText(UiControls.formatTime(stage.getTimeLimitPerTicketSeconds()));
     }
 
     private JPanel buildDimmedHeader() {
@@ -91,9 +87,6 @@ public final class PauseView extends JPanel {
                                          Runnable onResume,
                                          Runnable onBackToMenu,
                                          Runnable onRules) {
-        JPanel centerWrap = new JPanel(new GridBagLayout());
-        centerWrap.setOpaque(false);
-
         JPanel card = UiControls.cardPanel(new BorderLayout(0, 18), PixelTheme.BG_PANEL, PixelTheme.ACCENT_AMBER);
         card.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.ACCENT_AMBER, 24, 34));
         card.setPreferredSize(new Dimension(380, 320));
@@ -113,9 +106,7 @@ public final class PauseView extends JPanel {
                 assets.loadIcon(ImageAsset.ICON_EXIT, 22),
                 "Die laufende Runde wird dabei beendet.", onBackToMenu));
         card.add(buttons, BorderLayout.CENTER);
-
-        centerWrap.add(card);
-        return centerWrap;
+        return card;
     }
 
     private static JPanel buildDimmedBottomBar(AssetLoader assets) {

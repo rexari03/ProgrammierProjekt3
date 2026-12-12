@@ -26,13 +26,22 @@ public final class MainMenuView extends JPanel {
     };
 
     public MainMenuView(Runnable onNewGame, Runnable onRules, Runnable onSettings, Runnable onExit) {
-        this(new AssetLoader(), onNewGame, onRules, onSettings, onExit);
+        this(new AssetLoader(), onNewGame, onRules, onSettings, null, onExit);
     }
 
     public MainMenuView(AssetLoader assets,
                         Runnable onNewGame,
                         Runnable onRules,
                         Runnable onSettings,
+                        Runnable onExit) {
+        this(assets, onNewGame, onRules, onSettings, null, onExit);
+    }
+
+    public MainMenuView(AssetLoader assets,
+                        Runnable onNewGame,
+                        Runnable onRules,
+                        Runnable onSettings,
+                        Runnable onLeaderboard,
                         Runnable onExit) {
         Objects.requireNonNull(assets, "assets");
         Objects.requireNonNull(onNewGame, "onNewGame");
@@ -46,7 +55,7 @@ public final class MainMenuView extends JPanel {
 
         add(buildHeader(), BorderLayout.NORTH);
         add(buildCenter(assets, onNewGame, onRules, onSettings), BorderLayout.CENTER);
-        add(buildFooter(assets, onExit), BorderLayout.SOUTH);
+        add(buildFooter(assets, onLeaderboard, onExit), BorderLayout.SOUTH);
 
         UiControls.bindEscape(this, "exit", onExit);
     }
@@ -139,9 +148,15 @@ public final class MainMenuView extends JPanel {
         return row;
     }
 
-    private static JPanel buildFooter(AssetLoader assets, Runnable onExit) {
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+    private static JPanel buildFooter(AssetLoader assets, Runnable onLeaderboard, Runnable onExit) {
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         footer.setOpaque(false);
+        if (onLeaderboard != null) {
+            JButton leaderboardButton = UiControls.button("Bestenliste", 'L', PixelTheme.ACCENT_BLUE,
+                    null, onLeaderboard);
+            leaderboardButton.setPreferredSize(new Dimension(210, 50));
+            footer.add(leaderboardButton);
+        }
         JButton exitButton = UiControls.button("Beenden", 'B', PixelTheme.ACCENT_RED,
                 assets.loadIcon(ImageAsset.ICON_EXIT, 22), onExit);
         exitButton.setPreferredSize(new Dimension(210, 50));

@@ -1,6 +1,7 @@
 package de.gatekeeper.domain;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public enum GameStage {
     OBERLIGA("Oberliga", Difficulty.EASY, 5, 30, List.of(
@@ -89,5 +90,35 @@ public enum GameStage {
 
     public boolean supportsTerminalDisruption() {
         return this == BUNDESLIGA;
+    }
+
+    /**
+     * Liefert die Sicherheits-Hinweise fuer das Einsatz-Briefing vor Schichtbeginn.
+     */
+    public String getSecurityBriefing() {
+        return switch (this) {
+            case OBERLIGA -> "Achte genau auf Event, Datum und Barcode. "
+                    + "Gib niemals PINs weiter und lasse niemanden aus Mitleid ohne Code durch.";
+            case REGIONALLIGA -> "Prüfe Absender und URL auf Tippfehler, falsche Endungen oder Subdomain-Phishing "
+                    + "sowie unsicheres http://. Vorsicht vor VIP-Hektik und Bonus-Links!";
+            case BUNDESLIGA -> "Höchste Wachsamkeit: Achte auf Hologramm-Tricks (0 statt O), "
+                    + "gefälschte Support-Domains, falsche Autoritäten, USB-Sticks und präparierte QR-Codes!";
+        };
+    }
+
+    /**
+     * Formatiert die gueltigen Zielwerte dieser Stufe fuer Briefing und Kontrollterminal.
+     */
+    public String getReferenceSummary() {
+        return validationRules.stream()
+                .map(GameStage::formatRule)
+                .collect(Collectors.joining("\n"));
+    }
+
+    private static String formatRule(ValidationRule rule) {
+        String value = rule.expectedValue().startsWith("prefix:")
+                ? rule.expectedValue().substring("prefix:".length())
+                : rule.expectedValue();
+        return rule.type().getReferenceLabel() + ": " + value;
     }
 }

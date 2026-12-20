@@ -8,6 +8,7 @@ import de.gatekeeper.domain.GameSession;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.domain.GameState;
 import de.gatekeeper.domain.RoundResult;
+import de.gatekeeper.domain.TerminalRecovery;
 import de.gatekeeper.domain.TicketValidationService;
 import de.gatekeeper.service.ControlCaseCatalog;
 import de.gatekeeper.service.GameSessionService;
@@ -15,12 +16,14 @@ import de.gatekeeper.service.TickScheduler;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.LongSupplier;
 
 public final class GameController {
     private final GameSessionService sessionService;
     private final ControlCaseCatalog controlCaseCatalog;
     private final TicketValidationService validationService;
     private final TickScheduler tickScheduler;
+    private final LongSupplier nanoTime;
 
     private GameSession currentSession;
     private GameRound currentRound;
@@ -28,6 +31,7 @@ public final class GameController {
     private DecisionResult lastDecisionResult;
     private RoundResult lastRoundResult;
     private AutoCloseable activeTimerHandle;
+    private TerminalRecovery terminalRecovery;
     private Runnable onStateChanged = () -> { };
     private boolean soundEnabled = true;
     private ScreenType currentScreen = ScreenType.MAIN_MENU;
@@ -41,10 +45,19 @@ public final class GameController {
                           ControlCaseCatalog controlCaseCatalog,
                           TicketValidationService validationService,
                           TickScheduler tickScheduler) {
+        this(sessionService, controlCaseCatalog, validationService, tickScheduler, System::nanoTime);
+    }
+
+    public GameController(GameSessionService sessionService,
+                          ControlCaseCatalog controlCaseCatalog,
+                          TicketValidationService validationService,
+                          TickScheduler tickScheduler,
+                          LongSupplier nanoTime) {
         this.sessionService = Objects.requireNonNull(sessionService, "sessionService");
         this.controlCaseCatalog = Objects.requireNonNull(controlCaseCatalog, "controlCaseCatalog");
         this.validationService = Objects.requireNonNull(validationService, "validationService");
         this.tickScheduler = Objects.requireNonNull(tickScheduler, "tickScheduler");
+        this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime");
     }
 
     public GameSession startNewGame(GameStage stage) {
@@ -56,10 +69,12 @@ public final class GameController {
         previousStateBeforePause = null;
         lastDecisionResult = null;
         lastRoundResult = null;
+        terminalRecovery = null;
         activeTimerHandle = Objects.requireNonNull(
                 tickScheduler.scheduleEverySecond(this::onTimerTick),
                 "timerHandle");
         showScreen(ScreenType.GAME);
+        triggerTerminalDisruptionIfApplicable();
         return currentSession;
     }
 
@@ -98,11 +113,18 @@ public final class GameController {
         }
         ControlCase nextCase = currentRound.nextControlCase();
         showScreen(ScreenType.GAME);
+        triggerTerminalDisruptionIfApplicable();
         onStateChanged.run();
         return Optional.of(nextCase);
     }
 
     public void onTimerTick() {
+        if (currentScreen == ScreenType.TERMINAL_DISRUPTION && terminalRecovery != null
+                && terminalRecovery.isStarted()) {
+            handleRecoveryOutcome(terminalRecovery.tick());
+            onStateChanged.run();
+            return;
+        }
         if (currentRound == null || currentScreen != ScreenType.GAME
                 || currentRound.getState() != GameState.RUNNING
                 || currentRound.isCurrentCaseResolved()) {
@@ -113,6 +135,7 @@ public final class GameController {
             if (currentRound.hasMoreControlCases()) {
                 currentRound.nextControlCase();
                 showScreen(ScreenType.GAME);
+                triggerTerminalDisruptionIfApplicable();
             } else {
                 finishCurrentRound();
             }
@@ -140,6 +163,26 @@ public final class GameController {
         return Optional.ofNullable(lastRoundResult);
     }
 
+    public Optional<TerminalRecovery> getTerminalRecovery() {
+        return Optional.ofNullable(terminalRecovery);
+    }
+
+    public void startTerminalRecovery() {
+        if (currentScreen == ScreenType.TERMINAL_DISRUPTION && terminalRecovery != null
+                && !terminalRecovery.isStarted()) {
+            terminalRecovery.start();
+            onStateChanged.run();
+        }
+    }
+
+    public void enterRecoveryKey(char key) {
+        if (currentScreen == ScreenType.TERMINAL_DISRUPTION && terminalRecovery != null
+                && terminalRecovery.isStarted()) {
+            handleRecoveryOutcome(terminalRecovery.input(key));
+            onStateChanged.run();
+        }
+    }
+
     public void setOnStateChanged(Runnable onStateChanged) {
         this.onStateChanged = Objects.requireNonNull(onStateChanged, "onStateChanged");
     }
@@ -151,6 +194,7 @@ public final class GameController {
         previousStateBeforePause = null;
         lastDecisionResult = null;
         lastRoundResult = null;
+        terminalRecovery = null;
         showScreen(ScreenType.MAIN_MENU);
     }
 
@@ -230,6 +274,7 @@ public final class GameController {
 
     private void finishCurrentRound() {
         stopTimer();
+        terminalRecovery = null;
         if (currentRound != null && !currentRound.isFinished()) {
             lastRoundResult = currentRound.finish();
         }
@@ -237,6 +282,28 @@ public final class GameController {
             currentSession = currentSession.finish();
         }
         showScreen(ScreenType.RESULT);
+    }
+
+    private void triggerTerminalDisruptionIfApplicable() {
+        if (currentRound.beginTerminalDisruptionIfApplicable()) {
+            currentSession = currentSession.simulateTerminalDisruption();
+            terminalRecovery = new TerminalRecovery(nanoTime);
+            showScreen(ScreenType.TERMINAL_DISRUPTION);
+        }
+    }
+
+    private void handleRecoveryOutcome(TerminalRecovery.Outcome outcome) {
+        if (outcome == TerminalRecovery.Outcome.FAILED) {
+            currentRound.applyTerminalRecoveryFailure();
+            if (currentRound.isOutOfLives()) {
+                finishCurrentRound();
+            }
+        } else if (outcome == TerminalRecovery.Outcome.COMPLETED) {
+            currentRound.restoreTerminal();
+            currentSession = currentSession.restoreTerminal();
+            terminalRecovery = null;
+            showScreen(ScreenType.GAME);
+        }
     }
 
     private void stopTimer() {

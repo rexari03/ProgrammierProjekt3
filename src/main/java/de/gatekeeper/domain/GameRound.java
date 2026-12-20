@@ -16,6 +16,7 @@ public final class GameRound {
     private int timedOutCases;
     private ControlCase currentControlCase;
     private boolean currentCaseResolved = true;
+    private boolean terminalDisruptionOccurred;
 
     public GameRound(GameStage stage) {
         this(stage, List.of());
@@ -157,6 +158,24 @@ public final class GameRound {
         }
         state = state.transitionTo(GameState.TERMINAL_DISRUPTED);
         timer.pause();
+    }
+
+    public boolean beginTerminalDisruptionIfApplicable() {
+        if (state != GameState.RUNNING || terminalDisruptionOccurred || !stage.supportsTerminalDisruption()
+                || currentControlCase == null || currentCaseResolved
+                || !currentControlCase.ticket().causesTerminalDisruption()) {
+            return false;
+        }
+        simulateTerminalDisruption();
+        terminalDisruptionOccurred = true;
+        return true;
+    }
+
+    public void applyTerminalRecoveryFailure() {
+        if (state != GameState.TERMINAL_DISRUPTED || remainingLives == 0) {
+            throw new IllegalStateException("Keine aktive Terminal-Wiederherstellung");
+        }
+        remainingLives--;
     }
 
     public void restoreTerminal() {

@@ -28,6 +28,7 @@ import de.gatekeeper.ui.SettingsView;
 import de.gatekeeper.ui.SoundPlayer;
 import de.gatekeeper.ui.StageSelectionView;
 import de.gatekeeper.ui.SwingTickScheduler;
+import de.gatekeeper.ui.TerminalDisruptionView;
 
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -43,6 +44,7 @@ public final class GatekeeperPanel extends JPanel {
     public static final String PAUSE = "pause";
     public static final String GAME = "game";
     public static final String FEEDBACK = "feedback";
+    public static final String TERMINAL_DISRUPTION = "terminal-disruption";
     public static final String RESULT = "result";
     public static final String LEADERBOARD = "leaderboard";
     public static final String LEADERBOARD_NAME_ENTRY = "leaderboard-name-entry";
@@ -60,6 +62,7 @@ public final class GatekeeperPanel extends JPanel {
     private final ResultView resultView;
     private final LeaderboardView leaderboardView;
     private final LeaderboardNameEntryView leaderboardNameEntryView;
+    private final TerminalDisruptionView terminalDisruptionView;
 
     private GameView gameView;
     private GameStage lastStage;
@@ -86,6 +89,8 @@ public final class GatekeeperPanel extends JPanel {
         this.controller.setOnStateChanged(() -> invokeOnEdt(this::syncStateFromController));
 
         this.soundPlayer = new SoundPlayer(assetLoader, controller::isSoundEnabled);
+        this.terminalDisruptionView = new TerminalDisruptionView(
+                controller::startTerminalRecovery, controller::enterRecoveryKey, this::showMainMenu);
         this.pauseView = new PauseView(assetLoader, this::resumeGame, this::showMainMenu, this::showRules);
         this.briefingView = new BriefingView(assetLoader,
                 () -> startGame(pendingBriefingStage),
@@ -129,6 +134,7 @@ public final class GatekeeperPanel extends JPanel {
                 SETTINGS);
         add(pauseView, PAUSE);
         add(feedbackView, FEEDBACK);
+        add(terminalDisruptionView, TERMINAL_DISRUPTION);
         add(resultView, RESULT);
         add(leaderboardView, LEADERBOARD);
         add(leaderboardNameEntryView, LEADERBOARD_NAME_ENTRY);
@@ -245,7 +251,7 @@ public final class GatekeeperPanel extends JPanel {
         syncGameViewFromController();
         soundPlayer.startStadiumAmbience();
         revalidate();
-        cards.show(this, GAME);
+        syncStateFromController();
     }
 
     private void handleDecision(AdmissionDecision decision) {
@@ -265,8 +271,7 @@ public final class GatekeeperPanel extends JPanel {
     private void handleNextTicket() {
         var nextCase = controller.goToNextTicket();
         if (nextCase.isPresent()) {
-            syncGameViewFromController();
-            cards.show(this, GAME);
+            syncStateFromController();
         } else if (controller.getCurrentScreen() == ScreenType.RESULT) {
             showResultFromController();
         }
@@ -330,6 +335,15 @@ public final class GatekeeperPanel extends JPanel {
                 cards.show(this, GAME);
             }
             case FEEDBACK -> showFeedbackFromController();
+            case TERMINAL_DISRUPTION -> {
+                if (!terminalDisruptionView.isVisible()) {
+                    soundPlayer.playEffect(SoundEffect.GLITCH_ALERT);
+                }
+                controller.getCurrentRound().ifPresent(round ->
+                        controller.getTerminalRecovery().ifPresent(recovery ->
+                                terminalDisruptionView.update(round, recovery)));
+                cards.show(this, TERMINAL_DISRUPTION);
+            }
             case RESULT -> showResultFromController();
             default -> {
             }
@@ -377,6 +391,7 @@ public final class GatekeeperPanel extends JPanel {
             case PAUSE -> PAUSE;
             case GAME -> GAME;
             case FEEDBACK -> FEEDBACK;
+            case TERMINAL_DISRUPTION -> TERMINAL_DISRUPTION;
             case RESULT -> RESULT;
             case LEADERBOARD -> LEADERBOARD;
             case LEADERBOARD_NAME_ENTRY -> LEADERBOARD_NAME_ENTRY;

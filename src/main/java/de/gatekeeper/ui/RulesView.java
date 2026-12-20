@@ -1,5 +1,6 @@
 package de.gatekeeper.ui;
 
+import de.gatekeeper.domain.EverydaySafetyAdvice;
 import de.gatekeeper.ui.AssetLoader.ImageAsset;
 
 import javax.swing.BorderFactory;
@@ -41,8 +42,11 @@ public final class RulesView extends JPanel {
         sections.add(Box.createVerticalStrut(14));
         addSection(sections, "So funktioniert's",
                 "1. Prüfe die angezeigten Ticketmerkmale.",
-                "2. „Einlass gewähren“ oder „Abweisen“, bevor der Timer abläuft.",
-                "3. Lies die Rückmeldung und prüfe den nächsten Fan.");
+                "2. Entscheide zwischen „Einlass gewähren“ und „Abweisen“.",
+                "3. Lies die Rückmeldung und prüfe den nächsten Fan.",
+                EverydaySafetyAdvice.LEARNING_REMINDER);
+        sections.add(Box.createVerticalStrut(14));
+        sections.add(new EverydaySafetyPanel());
         sections.add(Box.createVerticalStrut(14));
         addSection(sections, "Punkte und Leben",
                 "Richtige Entscheidung: +10 Punkte",

@@ -2,6 +2,7 @@ package de.gatekeeper.ui;
 
 import de.gatekeeper.domain.AdmissionDecision;
 import de.gatekeeper.domain.DecisionResult;
+import de.gatekeeper.domain.EverydaySafetyAdvice;
 import de.gatekeeper.domain.GameRound;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.ui.AssetLoader.ImageAsset;
@@ -112,6 +113,20 @@ public final class FeedbackView extends JPanel {
         explanationLabel.setForeground(PixelTheme.TEXT_DARK);
         deltaLabel.setFont(PixelTheme.FONT_HEADING);
 
+        JPanel explanationCard = UiControls.cardPanel(
+                new BorderLayout(0, 6), PixelTheme.BG_CARD_ALT, PixelTheme.ACCENT_AMBER);
+        JLabel explanationHeading = new JLabel("Erklärung", SwingConstants.CENTER);
+        explanationHeading.setFont(PixelTheme.FONT_HEADING);
+        explanationHeading.setForeground(PixelTheme.TEXT_DARK);
+        explanationCard.add(explanationHeading, BorderLayout.NORTH);
+        explanationCard.add(explanationLabel, BorderLayout.CENTER);
+        JLabel readingReminder = new JLabel(
+                EverydaySafetyAdvice.FEEDBACK_REMINDER, SwingConstants.CENTER);
+        readingReminder.setFont(PixelTheme.FONT_BODY);
+        readingReminder.setForeground(PixelTheme.TEXT_DARK);
+        explanationCard.add(readingReminder, BorderLayout.SOUTH);
+
+        EverydaySafetyPanel everydaySafetyPanel = new EverydaySafetyPanel();
         JButton nextButton = UiControls.sizedButton("Weiter", 'W', PixelTheme.ACCENT_BLUE,
                 assets.loadIcon(ImageAsset.ICON_PLAY, 20), 220, 50, onNext);
 
@@ -121,8 +136,9 @@ public final class FeedbackView extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         UiControls.addRow(card, gbc, statusLabel, 4, 6);
         UiControls.addRow(card, gbc, actionLabel, 4, 6);
-        UiControls.addRow(card, gbc, explanationLabel, 8, 8);
-        UiControls.addRow(card, gbc, deltaLabel, 8, 8);
+        UiControls.addRow(card, gbc, explanationCard, 8, 8);
+        UiControls.addRow(card, gbc, everydaySafetyPanel, 6, 6);
+        UiControls.addRow(card, gbc, deltaLabel, 4, 8);
         gbc.fill = GridBagConstraints.NONE;
         UiControls.addRow(card, gbc, nextButton, 10, 0);
         return card;

@@ -54,8 +54,8 @@ an die Ticketkontrolle steigen von Stufe zu Stufe.
 | Stufe | Fälle | Zeit pro Fall | Prüfmerkmale und Schwerpunkte |
 | --- | ---: | ---: | --- |
 | **Oberliga – einfach** | 5 | 30 Sekunden | Event, Datum und Barcode beziehungsweise QR-Code |
-| **Regionalliga – mittel** | 10 | 20 Sekunden | Zusätzlich Absender und URL; Phishing-Merkmale |
-| **Bundesliga – schwer** | 15 | 15 Sekunden | Zusätzliche Sicherheitsmerkmale und Social Engineering; einmal pro Runde eine simulierte Terminalstörung |
+| **Regionalliga – mittel** | 10 | 30 Sekunden | Zusätzlich Absender und URL; Phishing-Merkmale |
+| **Bundesliga – schwer** | 15 | 25 Sekunden | Zusätzliche Sicherheitsmerkmale und Social Engineering; einmal pro Runde eine simulierte Terminalstörung |
 
 Ein festgelegtes Inventar konkreter Fälle, Veranstaltungsnamen oder Ticket-
 und Fanmotive liegt noch nicht vor. Insbesondere die früher genannten

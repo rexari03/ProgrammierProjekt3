@@ -11,7 +11,7 @@ public enum GameStage {
                     "Das Datum auf dem Ticket ist ungültig oder abgelaufen."),
             new ValidationRule(FeatureType.BARCODE_QR_CODE, "prefix:OL-",
                     "Der Oberliga-Barcode fehlt oder hat ein ungültiges Format."))),
-    REGIONALLIGA("Regionalliga", Difficulty.MEDIUM, 10, 20, List.of(
+    REGIONALLIGA("Regionalliga", Difficulty.MEDIUM, 10, 30, List.of(
             new ValidationRule(FeatureType.EVENT, "Regionalliga-Derby: SC West - VfL Ost",
                     "Das Event auf dem Ticket stimmt nicht mit dem Regionalliga-Derby überein."),
             new ValidationRule(FeatureType.DATE, "25.10.2026",
@@ -22,7 +22,7 @@ public enum GameStage {
                     "Die Absenderadresse gehört nicht zum offiziellen Ticketanbieter."),
             new ValidationRule(FeatureType.URL, "prefix:https://tickets.regionalliga-arena.de/",
                     "Die Internetadresse ist verdächtig oder gehört nicht zur offiziellen Arena-Domain."))),
-    BUNDESLIGA("Bundesliga", Difficulty.HARD, 15, 15, List.of(
+    BUNDESLIGA("Bundesliga", Difficulty.HARD, 15, 25, List.of(
             new ValidationRule(FeatureType.EVENT, "Bundesliga-Topspiel: FC Berlin - SV München",
                     "Das Event auf dem Ticket stimmt nicht mit dem Bundesliga-Topspiel überein."),
             new ValidationRule(FeatureType.DATE, "01.11.2026",

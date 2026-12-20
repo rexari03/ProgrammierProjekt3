@@ -145,10 +145,10 @@ class GameControllerTest {
 
         controller.startNewGame(GameStage.REGIONALLIGA);
         GameRound round = controller.getCurrentRound().orElseThrow();
-        assertEquals(20, round.getTicketTimer().getRemainingTimeSeconds());
+        assertEquals(30, round.getTicketTimer().getRemainingTimeSeconds());
 
         scheduler.tickSeconds(7);
-        assertEquals(13, round.getTicketTimer().getRemainingTimeSeconds());
+        assertEquals(23, round.getTicketTimer().getRemainingTimeSeconds());
 
         controller.pause();
         assertEquals(GameState.PAUSED, controller.getCurrentSession().orElseThrow().state());
@@ -156,7 +156,7 @@ class GameControllerTest {
         assertFalse(round.getTicketTimer().isRunning());
 
         scheduler.tickSeconds(5);
-        assertEquals(13, round.getTicketTimer().getRemainingTimeSeconds());
+        assertEquals(23, round.getTicketTimer().getRemainingTimeSeconds());
 
         controller.resume();
         assertEquals(GameState.RUNNING, controller.getCurrentSession().orElseThrow().state());
@@ -164,7 +164,7 @@ class GameControllerTest {
         assertTrue(round.getTicketTimer().isRunning());
 
         scheduler.tickSeconds(3);
-        assertEquals(10, round.getTicketTimer().getRemainingTimeSeconds());
+        assertEquals(20, round.getTicketTimer().getRemainingTimeSeconds());
     }
 
     @Test
@@ -248,20 +248,20 @@ class GameControllerTest {
         controller.startNewGame(GameStage.BUNDESLIGA);
         GameRound round = controller.getCurrentRound().orElseThrow();
 
-        // 15 Sekunden pro Ticket in Bundesliga -> 2 Timeouts lassen 1 Leben uebrig
-        scheduler.tickSeconds(15);
+        // 25 Sekunden pro Ticket in Bundesliga -> 2 Timeouts lassen 1 Leben uebrig
+        scheduler.tickSeconds(25);
         assertEquals(2, round.getRemainingLives());
         assertEquals(2, round.getCurrentTicketNumber());
         assertEquals(1, round.getTimedOutCases());
         assertEquals(0, round.getCorrectDecisions());
         assertEquals(0, round.getIncorrectDecisions());
 
-        scheduler.tickSeconds(15);
+        scheduler.tickSeconds(25);
         assertEquals(1, round.getRemainingLives());
         assertEquals(3, round.getCurrentTicketNumber());
 
         // 3. Timeout beendet die Runde sofort (0 Leben) und schliesst Timer
-        scheduler.tickSeconds(15);
+        scheduler.tickSeconds(25);
         assertEquals(0, round.getRemainingLives());
         assertEquals(3, round.getTimedOutCases());
         assertEquals(ScreenType.RESULT, controller.getCurrentScreen());

@@ -220,8 +220,8 @@ GameController -[hidden]down- LeaderboardManager
 
 note bottom of GameStage
   Arbeitsbaseline: Oberliga (5 Fälle, 30 Sekunden),
-  Regionalliga (10 Fälle, 20 Sekunden), Bundesliga
-  (15 Fälle, 15 Sekunden). Alle Runden beginnen mit
+  Regionalliga (10 Fälle, 30 Sekunden), Bundesliga
+  (15 Fälle, 25 Sekunden). Alle Runden beginnen mit
   3 Leben; richtige Entscheidungen bringen 10 Punkte.
   Namen sind Schwierigkeitsstufen, keine Eventthemen.
   Konkrete Fälle und Team-/Betreuungsfreigabe sind offen.

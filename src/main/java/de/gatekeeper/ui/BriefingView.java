@@ -1,5 +1,6 @@
 package de.gatekeeper.ui;
 
+import de.gatekeeper.domain.EverydaySafetyAdvice;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.ui.AssetLoader.ImageAsset;
 
@@ -45,7 +46,11 @@ public final class BriefingView extends JPanel {
         columns.add(buildBox("Heutige Ticket-Vorgaben", PixelTheme.BORDER_MUTED, rulesContent, null));
         columns.add(buildBox("Worauf du heute achten musst", PixelTheme.ACCENT_AMBER,
                 securityContent, shiftInfoContent));
-        body.add(columns, BorderLayout.CENTER);
+        JPanel learningContent = new JPanel(new BorderLayout(0, 10));
+        learningContent.setOpaque(false);
+        learningContent.add(columns, BorderLayout.CENTER);
+        learningContent.add(new EverydaySafetyPanel(), BorderLayout.SOUTH);
+        body.add(learningContent, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new BorderLayout(12, 0));
@@ -83,7 +88,10 @@ public final class BriefingView extends JPanel {
         shiftInfoContent.setText("<html><div style='width:270px'><b>Ablauf:</b> "
                 + stage.getControlCaseCount() + " Besucher, je "
                 + stage.getTimeLimitPerTicketSeconds() + " Sekunden Zeit, "
-                + GameStage.STARTING_LIVES + " Leben. Im Zweifel: <b>Abweisen!</b></div></html>");
+                + GameStage.STARTING_LIVES + " Leben. "
+                + "<br><b>Ruhig prüfen:</b> "
+                + UiControls.escapeHtml(EverydaySafetyAdvice.LEARNING_REMINDER)
+                + "</div></html>");
     }
 
     private static JPanel buildBox(String heading, Color border, JLabel primary, JLabel secondary) {

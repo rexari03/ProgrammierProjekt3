@@ -4,6 +4,7 @@ import de.gatekeeper.app.GatekeeperPanel;
 import de.gatekeeper.domain.AdmissionDecision;
 import de.gatekeeper.domain.ControlCase;
 import de.gatekeeper.domain.DecisionResult;
+import de.gatekeeper.domain.EverydaySafetyAdvice;
 import de.gatekeeper.domain.GameRound;
 import de.gatekeeper.domain.GameSession;
 import de.gatekeeper.domain.GameStage;
@@ -123,9 +124,20 @@ class GameplayFlowUiTest {
         assertTrue(containsLabelText(view, "Heutiger Spieltag: Bundesliga"));
         assertTrue(containsLabelText(view, "Hologramm OK"));
         assertTrue(containsLabelText(view, "USB-Sticks"));
+        assertEverydaySafetyAdvice(view);
+        assertTrue(containsLabelText(view, "Nicht raten"));
 
         findButton(view, "Schicht starten").doClick();
         assertTrue(started.get());
+    }
+
+    @Test
+    void rulesViewExplainsEverydayActionsWithoutRushingThePlayer() {
+        RulesView view = new RulesView(new AssetLoader(), () -> { });
+
+        assertEverydaySafetyAdvice(view);
+        assertTrue(containsLabelText(view, "Nicht raten"));
+        assertTrue(containsLabelText(view, "Punkte und Leben"));
     }
 
     @Test
@@ -152,6 +164,9 @@ class GameplayFlowUiTest {
         assertTrue(containsLabelText(view, "+10 Punkte"));
         assertTrue(containsLabelText(view, "Der Barcode fehlt."));
         assertTrue(containsLabelText(view, "Punkte: 10"));
+        assertTrue(containsLabelText(view, "Erklärung"));
+        assertTrue(containsLabelText(view, EverydaySafetyAdvice.FEEDBACK_REMINDER));
+        assertEverydaySafetyAdvice(view);
 
         DecisionResult wrong = new DecisionResult(
                 false, AdmissionDecision.REJECT, "Ticketdatum abgelaufen.", 0, -1);
@@ -160,6 +175,9 @@ class GameplayFlowUiTest {
         assertTrue(containsLabelText(view, "Falsch!"));
         assertTrue(containsLabelText(view, "Fan hätte abgewiesen werden müssen."));
         assertTrue(containsLabelText(view, "-1 Leben"));
+        assertTrue(containsLabelText(view, "Ticketdatum abgelaufen."));
+        assertTrue(containsLabelText(view, EverydaySafetyAdvice.FEEDBACK_REMINDER));
+        assertEverydaySafetyAdvice(view);
 
         findButton(view, "Weiter").doClick();
         assertTrue(nextClicked.get());
@@ -343,6 +361,13 @@ class GameplayFlowUiTest {
 
     private static boolean containsLabelText(Container root, String snippet) {
         return findLabelContaining(root, snippet) != null;
+    }
+
+    private static void assertEverydaySafetyAdvice(Container root) {
+        assertTrue(containsLabelText(root, EverydaySafetyAdvice.TITLE));
+        for (String action : EverydaySafetyAdvice.actions()) {
+            assertTrue(containsLabelText(root, action));
+        }
     }
 
     private static JLabel findLabelContaining(Container root, String snippet) {

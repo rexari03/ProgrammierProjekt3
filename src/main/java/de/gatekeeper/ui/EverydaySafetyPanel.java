@@ -17,14 +17,14 @@ final class EverydaySafetyPanel extends JPanel {
                 PixelTheme.BORDER_DARK, PixelTheme.ACCENT_AMBER, 8, 12));
 
         JLabel heading = new JLabel(EverydaySafetyAdvice.TITLE, SwingConstants.CENTER);
-        heading.setFont(PixelTheme.FONT_HEADING);
+        heading.setFont(PixelTheme.FONT_SUBTITLE);
         heading.setForeground(PixelTheme.TEXT_DARK);
         add(heading, BorderLayout.NORTH);
 
         JPanel actions = new JPanel(new GridLayout(1, EverydaySafetyAdvice.actions().size(), 10, 0));
         actions.setOpaque(false);
         for (String action : EverydaySafetyAdvice.actions()) {
-            JLabel label = new JLabel("<html><div style='text-align:center; width:190px;'>"
+            JLabel label = new JLabel("<html><div style='text-align:center; width:135px;'>"
                     + UiControls.escapeHtml(action) + "</div></html>", SwingConstants.CENTER);
             label.setFont(PixelTheme.FONT_BODY);
             label.setForeground(PixelTheme.TEXT_DARK);

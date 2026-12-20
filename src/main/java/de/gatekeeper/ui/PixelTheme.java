@@ -80,7 +80,7 @@ final class PixelTheme {
         button.setBackground(bg);
         button.setForeground(fg);
         button.setOpaque(true);
-        button.setFocusPainted(false);
+        button.setFocusPainted(true);
         button.setIconTextGap(10);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setBorder(pixelBorder(BORDER_DARK, brighten(bg, 45), 8, 14));

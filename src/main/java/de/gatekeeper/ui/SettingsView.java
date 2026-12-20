@@ -54,7 +54,7 @@ public final class SettingsView extends JPanel {
         sound.setFont(PixelTheme.FONT_SUBTITLE);
         sound.setForeground(PixelTheme.TEXT_LIGHT);
         sound.setOpaque(false);
-        sound.setFocusPainted(false);
+        sound.setFocusPainted(true);
         sound.setIconTextGap(12);
         sound.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         sound.addActionListener(event -> {

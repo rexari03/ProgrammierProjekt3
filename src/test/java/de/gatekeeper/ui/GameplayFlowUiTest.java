@@ -21,12 +21,16 @@ import org.junit.jupiter.api.io.TempDir;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JComponent;
+import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -181,6 +185,142 @@ class GameplayFlowUiTest {
 
         findButton(view, "Weiter").doClick();
         assertTrue(nextClicked.get());
+    }
+
+    @Test
+    void wrongRegionalligaDecisionKeepsEducationalFeedbackAndContinuationReachable() throws Exception {
+        LeaderboardService leaderboardService = new LeaderboardService(new FileLeaderboardRepository(tempDir));
+        AtomicReference<GatekeeperPanel> panelRef = new AtomicReference<>();
+        runOnEdt(() -> {
+            GatekeeperPanel panel = new GatekeeperPanel(
+                    leaderboardService, new ManualScheduler(), () -> { });
+            panel.setSize(960, 640);
+            panelRef.set(panel);
+        });
+        GatekeeperPanel panel = panelRef.get();
+
+        runOnEdt(() -> findButton(panel, "Neues Spiel").doClick());
+        runOnEdt(() -> findButton(panel, "Stufe 2").doClick());
+        runOnEdt(() -> findButton(findComponent(panel, BriefingView.class), "Schicht starten").doClick());
+
+        ControlCase firstCase = new ControlCaseCatalog().loadCases(GameStage.REGIONALLIGA).getFirst();
+        AdmissionDecision correct = new TicketValidationService()
+                .evaluateDecision(firstCase, GameStage.REGIONALLIGA, AdmissionDecision.ADMIT)
+                .correctDecision();
+        AdmissionDecision wrong = correct == AdmissionDecision.ADMIT
+                ? AdmissionDecision.REJECT
+                : AdmissionDecision.ADMIT;
+        runOnEdt(() -> findVisibleButton(
+                panel, wrong == AdmissionDecision.ADMIT ? "Einlass gewähren" : "Abweisen").doClick());
+
+        runOnEdt(() -> {
+            FeedbackView feedback = findComponent(panel, FeedbackView.class);
+            assertNotNull(feedback);
+            assertTrue(feedback.isVisible());
+            assertTrue(containsLabelText(feedback, "Falsch!"));
+            assertTrue(containsLabelText(feedback, "-1 Leben"));
+            assertTrue(containsLabelText(feedback, "Erklärung"));
+            assertTrue(containsLabelText(feedback, firstCase.explanation()));
+            assertTrue(containsLabelText(feedback, EverydaySafetyAdvice.FEEDBACK_REMINDER));
+
+            layoutRecursively(panel);
+            JButton next = findButton(feedback, "Weiter");
+            assertFullyWithinAncestors(next, panel);
+            assertTrue(next.getWidth() >= 200);
+            assertTrue(next.isFocusPainted());
+            next.doClick();
+        });
+
+        runOnEdt(() -> {
+            GameView game = findComponent(panel, GameView.class);
+            assertNotNull(game);
+            assertTrue(game.isVisible());
+            assertTrue(containsLabelText(game, "Regionalliga - Runde 2/10"));
+        });
+    }
+
+    @Test
+    void feedbackContinuationAndEducationFitRepresentativeDesktopBounds() throws Exception {
+        runOnEdt(() -> {
+            GameRound round = new GameRound(
+                    GameStage.REGIONALLIGA,
+                    new ControlCaseCatalog().loadCases(GameStage.REGIONALLIGA));
+            round.nextControlCase();
+            DecisionResult wrong = new DecisionResult(
+                    false,
+                    AdmissionDecision.REJECT,
+                    "Die Domain rechts im Link ist nicht die offizielle Arena-Domain.",
+                    0,
+                    -1);
+            round.applyResult(wrong);
+
+            FeedbackView view = new FeedbackView(
+                    new AssetLoader(),
+                    () -> { },
+                    () -> { },
+                    () -> { },
+                    () -> { },
+                    () -> true,
+                    () -> { });
+            view.update(round, wrong);
+            JScrollPane educationScroll = findComponent(view, JScrollPane.class);
+            assertNotNull(educationScroll);
+            assertEquals(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER,
+                    educationScroll.getHorizontalScrollBarPolicy());
+
+            for (Dimension size : List.of(
+                    new Dimension(960, 640),
+                    new Dimension(800, 600),
+                    new Dimension(720, 600))) {
+                view.setSize(size);
+                layoutRecursively(view);
+
+                JButton next = findButton(view, "Weiter");
+                Rectangle visibleBounds = SwingUtilities.convertRectangle(
+                        next.getParent(), next.getBounds(), view);
+                assertTrue(view.getBounds().contains(visibleBounds),
+                        () -> "Weiter outside " + size + ": " + visibleBounds);
+                assertFullyWithinAncestors(next, view);
+                assertTrue(next.getWidth() >= 200, () -> "Weiter too narrow at " + size);
+                assertTrue(containsLabelText(view, wrong.explanation()));
+                assertEverydaySafetyAdvice(view);
+            }
+        });
+    }
+
+    @Test
+    void newFeedbackStartsAtTheBeginningOfEducationalContent() throws Exception {
+        runOnEdt(() -> {
+            GameRound round = new GameRound(
+                    GameStage.REGIONALLIGA,
+                    new ControlCaseCatalog().loadCases(GameStage.REGIONALLIGA));
+            round.nextControlCase();
+            DecisionResult wrong = new DecisionResult(
+                    false,
+                    AdmissionDecision.REJECT,
+                    "Die Domain rechts im Link ist nicht die offizielle Arena-Domain.",
+                    0,
+                    -1);
+            round.applyResult(wrong);
+
+            FeedbackView view = new FeedbackView(
+                    new AssetLoader(),
+                    () -> { },
+                    () -> { },
+                    () -> { },
+                    () -> { },
+                    () -> true,
+                    () -> { });
+            view.setSize(720, 600);
+            view.update(round, wrong);
+            layoutRecursively(view);
+            JScrollPane educationScroll = findComponent(view, JScrollPane.class);
+            educationScroll.getViewport().setViewPosition(new Point(
+                    0, educationScroll.getVerticalScrollBar().getMaximum()));
+
+            view.update(round, wrong);
+            assertEquals(new Point(0, 0), educationScroll.getViewport().getViewPosition());
+        });
     }
 
     @Test
@@ -348,6 +488,29 @@ class GameplayFlowUiTest {
             action.run();
         } else {
             SwingUtilities.invokeAndWait(action);
+        }
+    }
+
+    private static void layoutRecursively(Container container) {
+        container.doLayout();
+        for (Component child : container.getComponents()) {
+            if (child instanceof Container nested) {
+                layoutRecursively(nested);
+            }
+        }
+    }
+
+    private static void assertFullyWithinAncestors(Component component, Container root) {
+        Rectangle componentBounds = SwingUtilities.convertRectangle(
+                component.getParent(), component.getBounds(), root);
+        assertFalse(componentBounds.isEmpty(), "Component has no visible bounds");
+        for (Container parent = component.getParent(); parent != null && parent != root;
+             parent = parent.getParent()) {
+            Rectangle parentBounds = SwingUtilities.convertRectangle(
+                    parent.getParent(), parent.getBounds(), root);
+            assertTrue(parentBounds.contains(componentBounds),
+                    "Component clipped by " + parent.getClass().getSimpleName()
+                            + ": " + componentBounds + " outside " + parentBounds);
         }
     }
 

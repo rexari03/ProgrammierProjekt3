@@ -5,9 +5,35 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameRoundTest {
+    @Test
+    void disruptionRequiresFlaggedBundesligaCaseAndOnlyHappensOncePerRound() {
+        List<TicketFeature> features = List.of(new TicketFeature(FeatureType.BARCODE_QR_CODE, "BL-TEST"));
+        ControlCase flagged = new ControlCase(new Fan("Test"), new Ticket(features, true));
+        for (GameStage stage : List.of(GameStage.OBERLIGA, GameStage.REGIONALLIGA)) {
+            GameRound round = new GameRound(stage, List.of(flagged));
+            round.nextControlCase();
+            assertFalse(round.beginTerminalDisruptionIfApplicable());
+            assertEquals(GameState.RUNNING, round.getState());
+        }
+
+        ControlCase ordinary = new ControlCase(new Fan("Test"), new Ticket(features, false));
+        GameRound round = new GameRound(GameStage.BUNDESLIGA, List.of(ordinary, flagged, flagged));
+        round.nextControlCase();
+        assertFalse(round.beginTerminalDisruptionIfApplicable());
+        round.nextControlCase();
+        assertTrue(round.beginTerminalDisruptionIfApplicable());
+        assertFalse(round.getTicketTimer().isRunning());
+        round.restoreTerminal();
+        assertTrue(round.getTicketTimer().isRunning());
+        round.nextControlCase();
+        assertFalse(round.beginTerminalDisruptionIfApplicable());
+    }
+
     @Test
     void appliesCorrectAndIncorrectDecisions() {
         Ticket ticket = new Ticket(List.of(

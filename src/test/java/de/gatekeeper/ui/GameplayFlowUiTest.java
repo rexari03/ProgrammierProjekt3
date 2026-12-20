@@ -9,6 +9,7 @@ import de.gatekeeper.domain.GameSession;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.domain.LeaderboardEntry;
 import de.gatekeeper.domain.RoundResult;
+import de.gatekeeper.domain.TicketValidationService;
 import de.gatekeeper.repository.FileLeaderboardRepository;
 import de.gatekeeper.service.ControlCaseCatalog;
 import de.gatekeeper.service.LeaderboardService;
@@ -18,11 +19,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.ActionEvent;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +42,50 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GameplayFlowUiTest {
     @TempDir
     Path tempDir;
+
+    @Test
+    void bundesligaDisruptionCanBeRecoveredUsingButtonsAndKeyboard() throws Exception {
+        LeaderboardService leaderboardService = new LeaderboardService(new FileLeaderboardRepository(tempDir));
+        ManualScheduler scheduler = new ManualScheduler();
+        AtomicReference<GatekeeperPanel> panelRef = new AtomicReference<>();
+        runOnEdt(() -> panelRef.set(new GatekeeperPanel(leaderboardService, scheduler, () -> { })));
+        GatekeeperPanel panel = panelRef.get();
+
+        runOnEdt(() -> findButton(panel, "Neues Spiel").doClick());
+        runOnEdt(() -> findButton(panel, "Stufe 3").doClick());
+        runOnEdt(() -> findButton(findComponent(panel, BriefingView.class), "Schicht starten").doClick());
+
+        List<ControlCase> cases = new ControlCaseCatalog().loadCases(GameStage.BUNDESLIGA);
+        for (ControlCase controlCase : cases) {
+            if (controlCase.ticket().causesTerminalDisruption()) {
+                break;
+            }
+            AdmissionDecision correct = new TicketValidationService()
+                    .evaluateDecision(controlCase, GameStage.BUNDESLIGA, AdmissionDecision.ADMIT)
+                    .correctDecision();
+            runOnEdt(() -> findVisibleButton(panel,
+                    correct == AdmissionDecision.ADMIT ? "Einlass gewähren" : "Abweisen").doClick());
+            runOnEdt(() -> findButton(findComponent(panel, FeedbackView.class), "Weiter").doClick());
+        }
+
+        runOnEdt(() -> {
+            TerminalDisruptionView view = findComponent(panel, TerminalDisruptionView.class);
+            assertNotNull(view);
+            assertTrue(view.isVisible());
+            assertTrue(containsLabelText(view, "Simulation"));
+            findButton(view, "Wiederherstellung starten").doClick();
+            assertTrue(containsLabelText(view, "Schritt 1/3"));
+            findButton(view, "A").doClick();
+            pressRecoveryKey(view, 'S');
+            assertTrue(containsLabelText(view, "Schritt 2/3"));
+            for (char key : "DFGHJKL".toCharArray()) {
+                pressRecoveryKey(view, key);
+            }
+            assertFalse(view.isVisible());
+            assertTrue(findComponent(panel, GameView.class).isVisible());
+            assertTrue(containsLabelText(findComponent(panel, GameView.class), "BL-ERR-999"));
+        });
+    }
 
     @Test
     void gameViewUpdatesFromStateAndDispatchesDecision() {
@@ -283,6 +331,14 @@ class GameplayFlowUiTest {
         } else {
             SwingUtilities.invokeAndWait(action);
         }
+    }
+
+    private static void pressRecoveryKey(TerminalDisruptionView view, char key) {
+        Object actionKey = view.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .get(KeyStroke.getKeyStroke(String.valueOf(key)));
+        assertNotNull(actionKey);
+        view.getActionMap().get(actionKey).actionPerformed(
+                new ActionEvent(view, ActionEvent.ACTION_PERFORMED, actionKey.toString()));
     }
 
     private static boolean containsLabelText(Container root, String snippet) {

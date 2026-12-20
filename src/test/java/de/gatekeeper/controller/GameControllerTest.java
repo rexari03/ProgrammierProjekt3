@@ -13,12 +13,131 @@ import de.gatekeeper.service.TickScheduler;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameControllerTest {
+    @Test
+    void markedCaseTriggersRecoveryAndResumesSameTicketWithoutLosingTime() {
+        FakeScheduler scheduler = new FakeScheduler();
+        AtomicLong clock = new AtomicLong();
+        GameController controller = newController(scheduler, clock);
+        controller.startNewGame(GameStage.BUNDESLIGA);
+        advanceToDisruption(controller);
+        GameRound round = controller.getCurrentRound().orElseThrow();
+        int ticketNumber = round.getCurrentTicketNumber();
+        int ticketTime = round.getTicketTimer().getRemainingTimeSeconds();
+        assertEquals(GameState.TERMINAL_DISRUPTED, round.getState());
+        assertEquals(GameState.TERMINAL_DISRUPTED, controller.getCurrentSession().orElseThrow().state());
+        assertTrue(controller.makeDecision(AdmissionDecision.REJECT).isEmpty());
+
+        clock.addAndGet(TimeUnit.SECONDS.toNanos(30));
+        scheduler.tickSeconds(3);
+        assertEquals(3, round.getRemainingLives());
+        assertEquals(ticketTime, round.getTicketTimer().getRemainingTimeSeconds());
+        controller.startTerminalRecovery();
+        for (char key : "ASDFGHJKL".toCharArray()) {
+            controller.enterRecoveryKey(key);
+        }
+
+        assertEquals(ScreenType.GAME, controller.getCurrentScreen());
+        assertEquals(GameState.RUNNING, round.getState());
+        assertEquals(GameState.RUNNING, controller.getCurrentSession().orElseThrow().state());
+        assertEquals(ticketNumber, round.getCurrentTicketNumber());
+        assertEquals(ticketTime, round.getTicketTimer().getRemainingTimeSeconds());
+        assertTrue(round.getTicketTimer().isRunning());
+        assertTrue(controller.makeDecision(AdmissionDecision.REJECT).orElseThrow().decisionCorrect());
+    }
+
+    @Test
+    void recoveryFailureAndTimeoutCostOneLifeEachAndLastFailureEndsRound() {
+        FakeScheduler scheduler = new FakeScheduler();
+        AtomicLong clock = new AtomicLong();
+        GameController controller = newController(scheduler, clock);
+        controller.startNewGame(GameStage.BUNDESLIGA);
+        advanceToDisruption(controller);
+        GameRound round = controller.getCurrentRound().orElseThrow();
+        controller.startTerminalRecovery();
+
+        controller.enterRecoveryKey('X');
+        assertEquals(2, round.getRemainingLives());
+        assertEquals(1, controller.getTerminalRecovery().orElseThrow().getStep());
+        scheduler.tickSeconds(1);
+        assertEquals(2, round.getRemainingLives());
+        clock.addAndGet(TimeUnit.SECONDS.toNanos(6));
+        scheduler.tickSeconds(1);
+        assertEquals(1, round.getRemainingLives());
+        assertEquals(1, controller.getTerminalRecovery().orElseThrow().getStep());
+        assertEquals(6, controller.getTerminalRecovery().orElseThrow().getRemainingSeconds());
+        scheduler.tickSeconds(1);
+        assertEquals(1, round.getRemainingLives());
+
+        controller.enterRecoveryKey('X');
+        assertEquals(0, round.getRemainingLives());
+        assertEquals(ScreenType.RESULT, controller.getCurrentScreen());
+        assertEquals(0, controller.getLastRoundResult().orElseThrow().remainingLives());
+        assertTrue(scheduler.closed.get());
+        controller.enterRecoveryKey('X');
+        assertEquals(0, round.getRemainingLives());
+    }
+
+    @Test
+    void caseReachedByTicketTimeoutAlsoTriggersDisruptionAndMenuStopsRecovery() {
+        FakeScheduler scheduler = new FakeScheduler();
+        AtomicLong clock = new AtomicLong();
+        GameController controller = newController(scheduler, clock);
+        controller.startNewGame(GameStage.BUNDESLIGA);
+        int disruptionIndex = 0;
+        var cases = new ControlCaseCatalog().loadCases(GameStage.BUNDESLIGA);
+        while (!cases.get(disruptionIndex).ticket().causesTerminalDisruption()) {
+            disruptionIndex++;
+        }
+        for (int i = 0; i < disruptionIndex - 1; i++) {
+            assertTrue(controller.makeDecision(expectedDecision(controller)).orElseThrow().decisionCorrect());
+            assertTrue(controller.goToNextTicket().isPresent());
+        }
+        scheduler.tickSeconds(GameStage.BUNDESLIGA.getTimeLimitPerTicketSeconds());
+        assertEquals(ScreenType.TERMINAL_DISRUPTION, controller.getCurrentScreen());
+        assertEquals(2, controller.getCurrentRound().orElseThrow().getRemainingLives());
+        controller.startTerminalRecovery();
+        controller.returnToMenu();
+        assertTrue(scheduler.closed.get());
+        assertTrue(controller.getTerminalRecovery().isEmpty());
+        controller.enterRecoveryKey('X');
+        assertEquals(ScreenType.MAIN_MENU, controller.getCurrentScreen());
+    }
+
+    @Test
+    void inputAtDeadlineCostsOnlyOneLifeAndRepeatsCurrentStep() {
+        FakeScheduler scheduler = new FakeScheduler();
+        AtomicLong clock = new AtomicLong();
+        GameController controller = newController(scheduler, clock);
+        controller.startNewGame(GameStage.BUNDESLIGA);
+        advanceToDisruption(controller);
+        controller.startTerminalRecovery();
+        controller.enterRecoveryKey('A');
+        controller.enterRecoveryKey('S');
+        controller.enterRecoveryKey('D');
+        clock.addAndGet(TimeUnit.SECONDS.toNanos(4));
+        controller.enterRecoveryKey('F');
+
+        GameRound round = controller.getCurrentRound().orElseThrow();
+        assertEquals(2, round.getRemainingLives());
+        assertEquals(2, controller.getTerminalRecovery().orElseThrow().getStep());
+        assertEquals(0, controller.getTerminalRecovery().orElseThrow().getEnteredCount());
+        scheduler.tickSeconds(1);
+        assertEquals(2, round.getRemainingLives());
+        for (char key : "DFGHJKL".toCharArray()) {
+            controller.enterRecoveryKey(key);
+        }
+        assertEquals(ScreenType.GAME, controller.getCurrentScreen());
+        assertEquals(2, round.getRemainingLives());
+    }
+
     @Test
     void pauseAndResumeKeepTheCurrentStageAndFreezeRemainingTime() {
         FakeScheduler scheduler = new FakeScheduler();
@@ -221,6 +340,20 @@ class GameControllerTest {
                 new ControlCaseCatalog(),
                 new TicketValidationService(),
                 scheduler);
+    }
+
+    private static GameController newController(FakeScheduler scheduler, AtomicLong clock) {
+        return new GameController(new GameSessionService(), new ControlCaseCatalog(),
+                new TicketValidationService(), scheduler, clock::get);
+    }
+
+    private static void advanceToDisruption(GameController controller) {
+        while (controller.getCurrentScreen() == ScreenType.GAME) {
+            assertTrue(controller.makeDecision(expectedDecision(controller)).orElseThrow().decisionCorrect());
+            assertTrue(controller.goToNextTicket().isPresent());
+        }
+        assertEquals(ScreenType.TERMINAL_DISRUPTION, controller.getCurrentScreen());
+        assertTrue(controller.getCurrentControlCase().orElseThrow().ticket().causesTerminalDisruption());
     }
 
     private static final class FakeScheduler implements TickScheduler {

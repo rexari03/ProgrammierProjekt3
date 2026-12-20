@@ -18,9 +18,10 @@ mvn package
 java -jar target/gatekeeper-1.0-SNAPSHOT.jar
 ```
 
-The current baseline contains the launch, menu, stage-selection, rules,
-settings, pause/resume, and session shell. Ticket data, audio playback, game
-round logic, and leaderboard persistence are intentionally not implemented yet.
+In the Bundesliga, a prepared QR-code case triggers a simulated terminal
+disruption once per round. Start recovery and enter the displayed sequences
+using the on-screen buttons or keyboard; a wrong or late input costs one life.
+The effect is confined to the game and does not affect the operating system.
 
 ## Architecture
 

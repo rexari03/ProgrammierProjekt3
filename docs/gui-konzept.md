@@ -19,7 +19,7 @@ Das Konzept richtet sich an Kinder und Jugendliche von sechs bis vierzehn Jahren
 | Bildschirm | Inhalt und wichtigste Aktionen |
 | --- | --- |
 | **Hauptmenü** | Spieltitel und Optionen „Neues Spiel“, „Regeln“, „Bestenliste“ und „Beenden“. |
-| **Stufenauswahl** | Oberliga (einfach, 5 Fälle/30 Sekunden), Regionalliga (mittel, 10 Fälle/20 Sekunden) und Bundesliga (schwer, 15 Fälle/15 Sekunden); die Namen bezeichnen Schwierigkeitsstufen, keine festgelegten Sportevents. |
+| **Stufenauswahl** | Oberliga (einfach, 5 Fälle/30 Sekunden), Regionalliga (mittel, 10 Fälle/30 Sekunden) und Bundesliga (schwer, 15 Fälle/25 Sekunden); die Namen bezeichnen Schwierigkeitsstufen, keine festgelegten Sportevents. |
 | **Regeln** | Ziel des Spiels, Ticketprüfung, Einlassentscheidungen, Timer und Leben; jederzeit über das Menü erreichbar. |
 | **Spielansicht** | Fan und vorgelegtes Ticket links, Kontrollterminal rechts; dazu Event, Zeit, Punkte und Leben. |
 | **Pause** | Spiel pausieren und fortsetzen oder zum Hauptmenü zurückkehren. Beim Verlassen wird ein möglicher Verlust des laufenden Durchgangs angekündigt. |

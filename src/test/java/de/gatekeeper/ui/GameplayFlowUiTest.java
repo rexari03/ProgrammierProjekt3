@@ -124,7 +124,18 @@ class GameplayFlowUiTest {
         AtomicBoolean started = new AtomicBoolean();
         BriefingView view = new BriefingView(new AssetLoader(), () -> started.set(true), () -> { });
 
-        view.prepare(GameStage.BUNDESLIGA);
+        for (StageTime expected : List.of(
+                new StageTime(GameStage.OBERLIGA, 30, "00:30"),
+                new StageTime(GameStage.REGIONALLIGA, 30, "00:30"),
+                new StageTime(GameStage.BUNDESLIGA, 25, "00:25"))) {
+            view.prepare(expected.stage());
+            assertTrue(containsLabelText(view, expected.stage().getDisplayName()
+                    + " • " + expected.stage().getControlCaseCount() + " Tickets • "
+                    + expected.seconds() + "s"));
+            assertTrue(containsLabelText(view,
+                    "je " + expected.seconds() + " Sekunden Zeit"));
+        }
+
         assertTrue(containsLabelText(view, "Heutiger Spieltag: Bundesliga"));
         assertTrue(containsLabelText(view, "Hologramm OK"));
         assertTrue(containsLabelText(view, "USB-Sticks"));
@@ -133,6 +144,37 @@ class GameplayFlowUiTest {
 
         findButton(view, "Schicht starten").doClick();
         assertTrue(started.get());
+    }
+
+    @Test
+    void gameAndPauseViewsDisplayAllStageTimerValues() {
+        for (StageTime expected : List.of(
+                new StageTime(GameStage.OBERLIGA, 30, "00:30"),
+                new StageTime(GameStage.REGIONALLIGA, 30, "00:30"),
+                new StageTime(GameStage.BUNDESLIGA, 25, "00:25"))) {
+            List<ControlCase> cases = new ControlCaseCatalog().loadCases(expected.stage());
+            GameRound round = new GameRound(expected.stage(), cases);
+            ControlCase firstCase = round.nextControlCase();
+            GameView gameView = new GameView(
+                    new AssetLoader(),
+                    GameSession.start(expected.stage()),
+                    ignored -> { },
+                    () -> { },
+                    () -> { },
+                    () -> { },
+                    () -> { },
+                    () -> true);
+            gameView.updateFromState(round, firstCase);
+            assertTrue(containsLabelText(gameView, "Zeit: " + expected.display()));
+
+            PauseView pauseView = new PauseView(
+                    new AssetLoader(),
+                    expected.stage(),
+                    () -> { },
+                    () -> { },
+                    () -> { });
+            assertTrue(containsLabelText(pauseView, "Zeit: " + expected.display()));
+        }
     }
 
     @Test
@@ -606,5 +648,8 @@ class GameplayFlowUiTest {
                 }
             }
         }
+    }
+
+    private record StageTime(GameStage stage, int seconds, String display) {
     }
 }

@@ -10,8 +10,8 @@ class GameStageTest {
         assertEquals(5, GameStage.OBERLIGA.getControlCaseCount());
         assertEquals(30, GameStage.OBERLIGA.getTimeLimitPerTicketSeconds());
         assertEquals(10, GameStage.REGIONALLIGA.getControlCaseCount());
-        assertEquals(20, GameStage.REGIONALLIGA.getTimeLimitPerTicketSeconds());
+        assertEquals(30, GameStage.REGIONALLIGA.getTimeLimitPerTicketSeconds());
         assertEquals(15, GameStage.BUNDESLIGA.getControlCaseCount());
-        assertEquals(15, GameStage.BUNDESLIGA.getTimeLimitPerTicketSeconds());
+        assertEquals(25, GameStage.BUNDESLIGA.getTimeLimitPerTicketSeconds());
     }
 }

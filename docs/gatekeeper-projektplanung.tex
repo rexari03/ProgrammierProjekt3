@@ -115,7 +115,7 @@
     begründete Einlassentscheidungen und erkennen typische Sicherheitsrisiken. \\
     Mindestumfang &
     Drei Spielstufen mit 5, 10 und 15 Kontrollfällen sowie Zeitlimits von
-    30, 20 und 15 Sekunden pro Ticket. Dazu gehören Ticketprüfung, Punkte,
+    30, 30 und 25 Sekunden pro Ticket. Dazu gehören Ticketprüfung, Punkte,
     drei Leben, Feedback, eine simulierte Terminalstörung in der Bundesliga,
     Sound, Ergebnisanzeige, lokale Top-10-Bestenlisten und die Rückkehr aus
     Gatekeeper zum darkIT-Menü. \\
@@ -147,7 +147,7 @@ Bis zum bestätigten Abgabetermin am 22.12.2026 entsteht ein Java-21-Swing-
 Lernspiel für darkIT mit drei Stufen und 5, 10 beziehungsweise 15
 Ticketkontrollen. Gatekeeper wird als JPanel in die Spielesammlung eingebunden.
 Für lokale Entwicklung und Tests dient ein eigenes JFrame. Pro Ticket gelten
-30, 20 beziehungsweise 15 Sekunden. Die Spielenden prüfen Ticketmerkmale,
+30, 30 beziehungsweise 25 Sekunden. Die Spielenden prüfen Ticketmerkmale,
 entscheiden über den Einlass und erhalten direktes Feedback. Eine rein visuelle
 Terminalstörung mit dreistufiger Wiederherstellung tritt in der Bundesliga auf.
 Sound, Ergebnisanzeige und lokale Bestenliste ergänzen den Durchlauf.
@@ -182,7 +182,7 @@ aus der verbleibenden Zeitreserve umgesetzt.
     des Kontrollfalls. \\
     F6 & Punkte, Leben und Timer & Muss &
     Drei Leben und zehn Punkte pro richtiger Entscheidung. Fehler und Timeouts
-    kosten ein Leben. Timer: 30, 20 und 15 Sekunden pro Ticket. \\
+    kosten ein Leben. Timer: 30, 30 und 25 Sekunden pro Ticket. \\
     F7 & Feedback nach Kontrolle & Muss &
     Richtige Lösung und wichtigstes Merkmal kurz erklären. \\
     F8 & Pause und Fortsetzen & Muss &
@@ -330,7 +330,7 @@ Testvorbereitung laufen parallel.
     AP11 & Top-10 je Stufe lokal speichern und Namen qualifizierter Spielender
     erfassen. &
     3 / 5 / 9 / 5,3 & AP6, AP8 \\
-    AP12 & 5, 10 und 15 Kontrollfälle mit Timern von 30, 20 und 15 Sekunden
+    AP12 & 5, 10 und 15 Kontrollfälle mit Timern von 30, 30 und 25 Sekunden
     erstellen und die Zeitwerte in GUI-Tests prüfen. &
     3 / 5 / 8 / 5,2 & AP7 bis AP9 \\
     AP13 & JPanel in darkIT integrieren, Team-Look-and-Feel anwenden und die
@@ -359,8 +359,8 @@ der einzelnen Arbeitspakete eine geringe Abweichung zur Summe der angezeigten
 Werte entstehen kann.
 
 Die Logik wird vor der vollständigen GUI getestet, während Sound und
-Dateispeicherung früh integriert werden. Die Timerwerte von 30, 20 und
-15 Sekunden sind verbindliche Startwerte, deren Spielbarkeit AP12 mit
+Dateispeicherung früh integriert werden. Die Timerwerte von 30, 30 und
+25 Sekunden sind verbindliche Startwerte, deren Spielbarkeit AP12 mit
 GUI-Tests prüft. Der Puffer von 12,4 Stunden ist für Fehlerbehebung reserviert.
 Bei 14 Stunden pro Woche stehen bis zur Abgabe etwa 102 Stunden zur Verfügung.
 Der Plan veranschlagt 95,3 Stunden, sodass rund 6,7 Stunden zusätzliche Reserve
@@ -536,8 +536,8 @@ mit einer Testperson auf Spielbarkeit überprüft.
     Das Spiel startet mit leerer Liste und ohne Absturz. \\
     T8 & Stufen und Timer &
     Alle Stufen mit einer Testperson durchspielen. &
-    Oberliga: 5 Fälle mit 30 Sekunden. Regionalliga: 10 Fälle mit 20 Sekunden.
-    Bundesliga: 15 Fälle mit 15 Sekunden. Die Zeiten sind spielbar. \\
+    Oberliga: 5 Fälle mit 30 Sekunden. Regionalliga: 10 Fälle mit 30 Sekunden.
+    Bundesliga: 15 Fälle mit 25 Sekunden. Die Zeiten sind spielbar. \\
     T9 & darkIT-Integration &
     Gatekeeper mehrfach aus darkIT starten und nach einer Runde zurückkehren. &
     Das JPanel entspricht dem Team-Look-and-Feel. Jede Runde startet frisch,

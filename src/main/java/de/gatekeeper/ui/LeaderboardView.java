@@ -5,11 +5,9 @@ import de.gatekeeper.domain.LeaderboardEntry;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
@@ -30,12 +28,9 @@ public final class LeaderboardView extends JPanel {
 
     private final Map<GameStage, JButton> filterButtons = new EnumMap<>(GameStage.class);
     private final CardLayout contentCards = new CardLayout();
-    private final JPanel contentPanel = new JPanel(contentCards);
+    private final JPanel contentPanel = UiControls.transparentPanel(contentCards);
     private final DefaultTableModel tableModel = new DefaultTableModel(new Object[]{"Rang", "Name", "Punkte"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
+        @Override public boolean isCellEditable(int row, int column) { return false; }
     };
 
     public LeaderboardView(AssetLoader assets, Consumer<GameStage> onStageSelected, Runnable onBack) {
@@ -44,26 +39,18 @@ public final class LeaderboardView extends JPanel {
         Objects.requireNonNull(onBack, "onBack");
 
         UiControls.configureScreen(this, 14, 16, 24);
-
-        JPanel top = new JPanel(new BorderLayout(0, 12));
-        top.setOpaque(false);
+        JPanel top = UiControls.transparentPanel(new BorderLayout(0, 12));
         top.add(UiControls.mockupHeader("Bestenliste", null), BorderLayout.NORTH);
         top.add(buildFilterRow(onStageSelected), BorderLayout.SOUTH);
         add(top, BorderLayout.NORTH);
 
         JPanel card = UiControls.cardPanel(new BorderLayout(), PixelTheme.BG_CARD, PixelTheme.BORDER_ACCENT);
-        contentPanel.setOpaque(false);
         contentPanel.add(buildTableScrollPane(), TABLE_CARD);
-
-        JLabel emptyLabel = new JLabel("Noch keine Einträge für diese Spielstufe.", SwingConstants.CENTER);
-        emptyLabel.setFont(PixelTheme.FONT_SUBTITLE);
-        emptyLabel.setForeground(PixelTheme.TEXT_DARK);
-        contentPanel.add(emptyLabel, EMPTY_CARD);
-
+        contentPanel.add(UiControls.label("Noch keine Einträge für diese Spielstufe.",
+                PixelTheme.FONT_SUBTITLE, PixelTheme.TEXT_DARK), EMPTY_CARD);
         card.add(contentPanel, BorderLayout.CENTER);
         add(card, BorderLayout.CENTER);
         add(UiControls.backFooter(assets, onBack), BorderLayout.SOUTH);
-
         UiControls.bindEscape(this, "back", onBack);
     }
 
@@ -74,10 +61,8 @@ public final class LeaderboardView extends JPanel {
         filterButtons.forEach((candidate, button) -> {
             boolean active = candidate == stage;
             button.setBackground(active ? PixelTheme.ACCENT_BLUE : PixelTheme.BG_SURFACE);
-            button.setBorder(PixelTheme.pixelBorder(
-                    PixelTheme.BORDER_DARK,
-                    active ? PixelTheme.ACCENT_AMBER : PixelTheme.BORDER_MUTED,
-                    8, 14));
+            button.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK,
+                    active ? PixelTheme.ACCENT_AMBER : PixelTheme.BORDER_MUTED, 8, 14));
         });
 
         tableModel.setRowCount(0);
@@ -92,16 +77,11 @@ public final class LeaderboardView extends JPanel {
     }
 
     private JPanel buildFilterRow(Consumer<GameStage> onStageSelected) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
-        row.setOpaque(false);
+        JPanel row = UiControls.transparentPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
         for (GameStage candidate : GameStage.values()) {
-            JButton button = UiControls.sizedButton(
-                    candidate.getDisplayName(),
-                    candidate.getDisplayName().charAt(0),
-                    PixelTheme.BG_SURFACE,
-                    null,
-                    190, 44,
-                    () -> onStageSelected.accept(candidate));
+            JButton button = UiControls.sizedButton(candidate.getDisplayName(),
+                    candidate.getDisplayName().charAt(0), PixelTheme.BG_SURFACE,
+                    null, 190, 44, () -> onStageSelected.accept(candidate));
             filterButtons.put(candidate, button);
             row.add(button);
         }
@@ -142,9 +122,7 @@ public final class LeaderboardView extends JPanel {
     private static final class CellRenderer extends DefaultTableCellRenderer {
         private final boolean header;
 
-        private CellRenderer(boolean header) {
-            this.header = header;
-        }
+        private CellRenderer(boolean header) { this.header = header; }
 
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,

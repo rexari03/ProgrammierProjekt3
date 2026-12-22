@@ -18,7 +18,7 @@ public final class PauseView extends JPanel {
     private static final Color DIMMED_BG = new Color(0x10, 0x18, 0x2F);
     private static final Color DIMMED_TEXT = new Color(0x64, 0x74, 0x8B);
 
-    private final JLabel dimmedStageLabel;
+    private final JLabel dimmedStageLabel = UiControls.label("", PixelTheme.FONT_HEADING, DIMMED_TEXT);
     private final JLabel dimmedTimeLabel;
 
     public PauseView(Runnable onResume, Runnable onBackToMenu, Runnable onRules) {
@@ -29,11 +29,8 @@ public final class PauseView extends JPanel {
         this(assets, GameStage.OBERLIGA, onResume, onBackToMenu, onRules);
     }
 
-    public PauseView(AssetLoader assets,
-                     GameStage stage,
-                     Runnable onResume,
-                     Runnable onBackToMenu,
-                     Runnable onRules) {
+    public PauseView(AssetLoader assets, GameStage stage, Runnable onResume,
+                     Runnable onBackToMenu, Runnable onRules) {
         Objects.requireNonNull(assets, "assets");
         Objects.requireNonNull(stage, "stage");
         Objects.requireNonNull(onResume, "onResume");
@@ -41,9 +38,11 @@ public final class PauseView extends JPanel {
         Objects.requireNonNull(onRules, "onRules");
 
         UiControls.configureScreen(this, 12, 12, 16);
+        this.dimmedTimeLabel = UiControls.label("", PixelTheme.FONT_HUD, DIMMED_TEXT);
+        dimmedTimeLabel.setIcon(assets.loadIcon(ImageAsset.ICON_CLOCK, 18));
+        dimmedTimeLabel.setIconTextGap(6);
+        dimmedTimeLabel.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_MUTED, 4, 10));
 
-        dimmedStageLabel = new JLabel("", SwingConstants.CENTER);
-        dimmedTimeLabel = new JLabel("", assets.loadIcon(ImageAsset.ICON_CLOCK, 18), SwingConstants.CENTER);
         add(buildDimmedHeader(), BorderLayout.NORTH);
         add(UiControls.wrapCentered(buildPauseCard(assets, onResume, onBackToMenu, onRules)), BorderLayout.CENTER);
         add(buildDimmedBottomBar(assets), BorderLayout.SOUTH);
@@ -59,45 +58,24 @@ public final class PauseView extends JPanel {
     }
 
     private JPanel buildDimmedHeader() {
-        JPanel bar = new JPanel(new BorderLayout(12, 0));
-        bar.setBackground(DIMMED_BG);
-        bar.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_MUTED, 8, 12));
-
-        JLabel brand = new JLabel("GateKeeper");
-        brand.setFont(PixelTheme.FONT_HEADING);
-        brand.setForeground(DIMMED_TEXT);
+        JPanel bar = UiControls.cardPanel(new BorderLayout(12, 0), DIMMED_BG, PixelTheme.BORDER_MUTED, 8, 12);
+        JLabel brand = UiControls.label("GateKeeper", PixelTheme.FONT_HEADING, DIMMED_TEXT, SwingConstants.LEFT);
         brand.setBackground(PixelTheme.BG_DARK);
         brand.setOpaque(true);
         brand.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_MUTED, 4, 10));
         bar.add(brand, BorderLayout.WEST);
-
-        dimmedStageLabel.setFont(PixelTheme.FONT_HEADING);
-        dimmedStageLabel.setForeground(DIMMED_TEXT);
         bar.add(dimmedStageLabel, BorderLayout.CENTER);
-
-        dimmedTimeLabel.setFont(PixelTheme.FONT_HUD);
-        dimmedTimeLabel.setForeground(DIMMED_TEXT);
-        dimmedTimeLabel.setIconTextGap(6);
-        dimmedTimeLabel.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_MUTED, 4, 10));
         bar.add(dimmedTimeLabel, BorderLayout.EAST);
         return bar;
     }
 
-    private static JPanel buildPauseCard(AssetLoader assets,
-                                         Runnable onResume,
-                                         Runnable onBackToMenu,
-                                         Runnable onRules) {
-        JPanel card = UiControls.cardPanel(new BorderLayout(0, 18), PixelTheme.BG_PANEL, PixelTheme.ACCENT_AMBER);
-        card.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.ACCENT_AMBER, 24, 34));
+    private static JPanel buildPauseCard(AssetLoader assets, Runnable onResume,
+                                         Runnable onBackToMenu, Runnable onRules) {
+        JPanel card = UiControls.cardPanel(new BorderLayout(0, 18), PixelTheme.BG_PANEL, PixelTheme.ACCENT_AMBER, 24, 34);
         card.setPreferredSize(new Dimension(380, 320));
+        card.add(UiControls.label("Pause", PixelTheme.FONT_TITLE, PixelTheme.TEXT_LIGHT), BorderLayout.NORTH);
 
-        JLabel heading = new JLabel("Pause", SwingConstants.CENTER);
-        heading.setFont(PixelTheme.FONT_TITLE);
-        heading.setForeground(PixelTheme.TEXT_LIGHT);
-        card.add(heading, BorderLayout.NORTH);
-
-        JPanel buttons = new JPanel(new GridLayout(3, 1, 0, 12));
-        buttons.setOpaque(false);
+        JPanel buttons = UiControls.transparentPanel(new GridLayout(3, 1, 0, 12));
         buttons.add(UiControls.button("Fortsetzen", 'F', PixelTheme.ACCENT_GREEN,
                 assets.loadIcon(ImageAsset.ICON_PLAY, 22), onResume));
         buttons.add(UiControls.button("Regeln", 'R', PixelTheme.ACCENT_BLUE,
@@ -110,32 +88,21 @@ public final class PauseView extends JPanel {
     }
 
     private static JPanel buildDimmedBottomBar(AssetLoader assets) {
-        JPanel bar = new JPanel(new BorderLayout(10, 0));
-        bar.setBackground(DIMMED_BG);
-        bar.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_MUTED, 8, 12));
+        JPanel bar = UiControls.cardPanel(new BorderLayout(10, 0), DIMMED_BG, PixelTheme.BORDER_MUTED, 8, 12);
+        bar.add(UiControls.label("Punkte: 0", PixelTheme.FONT_HUD, DIMMED_TEXT, SwingConstants.LEFT), BorderLayout.WEST);
 
-        JLabel score = new JLabel("Punkte: 0");
-        score.setFont(PixelTheme.FONT_HUD);
-        score.setForeground(DIMMED_TEXT);
-        bar.add(score, BorderLayout.WEST);
-
-        JPanel hearts = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
-        hearts.setOpaque(false);
+        JPanel hearts = UiControls.transparentPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
         ImageIcon emptyHeart = assets.loadIcon(ImageAsset.ICON_HEART_EMPTY, 26);
         for (int i = 0; i < GameStage.STARTING_LIVES; i++) {
             hearts.add(new JLabel(emptyHeart));
         }
         bar.add(hearts, BorderLayout.CENTER);
 
-        JPanel mutedControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        mutedControls.setOpaque(false);
+        JPanel controls = UiControls.transparentPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         for (String label : new String[]{"[Regeln]", "[Pause]", "[Ton]", "[Menü]"}) {
-            JLabel muted = new JLabel(label);
-            muted.setFont(PixelTheme.FONT_HUD);
-            muted.setForeground(DIMMED_TEXT);
-            mutedControls.add(muted);
+            controls.add(UiControls.label(label, PixelTheme.FONT_HUD, DIMMED_TEXT));
         }
-        bar.add(mutedControls, BorderLayout.EAST);
+        bar.add(controls, BorderLayout.EAST);
         return bar;
     }
 }

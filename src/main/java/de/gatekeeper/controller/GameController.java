@@ -36,6 +36,7 @@ public final class GameController {
     private boolean soundEnabled = true;
     private ScreenType currentScreen = ScreenType.MAIN_MENU;
     private ScreenType previousScreen = ScreenType.MAIN_MENU;
+    private ScreenType screenBeforePause;
 
     public GameController(GameSessionService sessionService) {
         this(sessionService, new ControlCaseCatalog(), new TicketValidationService(), TickScheduler.MANUAL);
@@ -70,6 +71,7 @@ public final class GameController {
         lastDecisionResult = null;
         lastRoundResult = null;
         terminalRecovery = null;
+        screenBeforePause = null;
         activeTimerHandle = Objects.requireNonNull(
                 tickScheduler.scheduleEverySecond(this::onTimerTick),
                 "timerHandle");
@@ -195,10 +197,14 @@ public final class GameController {
         lastDecisionResult = null;
         lastRoundResult = null;
         terminalRecovery = null;
+        screenBeforePause = null;
         showScreen(ScreenType.MAIN_MENU);
     }
 
     public GameSession pause() {
+        if (currentScreen != ScreenType.PAUSE) {
+            screenBeforePause = currentScreen == ScreenType.FEEDBACK ? ScreenType.FEEDBACK : ScreenType.GAME;
+        }
         if (currentSession != null) {
             previousStateBeforePause = currentSession.state();
             currentSession = currentSession.pause();
@@ -220,7 +226,9 @@ public final class GameController {
         if (currentRound != null && currentRound.getState() == GameState.PAUSED) {
             currentRound.resume();
         }
-        showScreen(ScreenType.GAME);
+        ScreenType target = screenBeforePause != null ? screenBeforePause : ScreenType.GAME;
+        screenBeforePause = null;
+        showScreen(target);
         return currentSession;
     }
 
@@ -275,6 +283,7 @@ public final class GameController {
     private void finishCurrentRound() {
         stopTimer();
         terminalRecovery = null;
+        screenBeforePause = null;
         if (currentRound != null && !currentRound.isFinished()) {
             lastRoundResult = currentRound.finish();
         }

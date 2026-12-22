@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[ngerman]{babel}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+
+\definecolor{gateblue}{HTML}{14213D}
+\definecolor{skyaccent}{HTML}{38BDF8}
+\definecolor{nodebg}{HTML}{EAF2FA}
+\definecolor{nodedraw}{HTML}{3B556E}
+\definecolor{swatchdark}{HTML}{0B132B}
+\definecolor{swatchpanel}{HTML}{14213D}
+\definecolor{swatchsurface}{HTML}{1E293B}
+\definecolor{swatchcard}{HTML}{F8FAFC}
+\definecolor{swatchcardalt}{HTML}{E2E8F0}
+\definecolor{swatchborderdark}{HTML}{0F172A}
+\definecolor{swatchgreen}{HTML}{16A34A}
+\definecolor{swatchred}{HTML}{DC2626}
+\definecolor{swatchblue}{HTML}{2563EB}
+\definecolor{swatchamber}{HTML}{F59E0B}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=swatchblue,
+    pdftitle={Projektdokumentation: GateKeeper -- Das Fake-Ticket-Foul},
+    pdfauthor={Calvin Teuber}
+}
+
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.5pt}
+\emergencystretch=1.5em
+
+\newcommand{\screenimg}[2][0.92\textwidth]{%
+    \fbox{\includegraphics[width=#1]{screenshots/#2}}%
+}
+\newcommand{\swatch}[1]{%
+    \fcolorbox{black}{#1}{\rule{0pt}{6pt}\rule{12pt}{0pt}}\,%
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==================== TITELSEITE ====================
+\begin{titlepage}
+    \hypersetup{pageanchor=false}
+    \centering
+    \vspace*{3.5cm}
+
+    {\Huge\textbf{Projektdokumentation}\par}
+    \vspace{1.2cm}
+    {\Large Projektname: \textbf{GateKeeper -- Das Fake-Ticket-Foul}\par}
+    \vspace{2.6cm}
+
+    {\large\textbf{Programmierprojekt 3. Semester BIN}\par}
+    \vspace{2.6cm}
+
+    {\large
+    Student/in: \textbf{Calvin Teuber}\\[0.25cm]
+    Matrikelnummer: \textbf{1845811}\\[0.25cm]
+    Datum: \textbf{22. Dezember 2026}
+    \par}
+
+    \vfill
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ==================== INHALTSVERZEICHNIS ====================
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+% ==================== 1 ÜBERBLICK ====================
+\section{Überblick}
+
+\subsection{Projektbeschreibung}
+\textbf{GateKeeper -- Das Fake-Ticket-Foul} ist ein 2D-Lernspiel im Pixel-Art-Stil zur spielerischen Sensibilisierung für Phishing und Social Engineering. Die Spielerin oder der Spieler übernimmt die Rolle der Einlasskontrolle vor einem Fußballstadion. Vor jedem Spieltag erfolgt ein kurzes Einsatz-Briefing mit den gültigen Soll-Werten. Anschließend treten Fans mit Papiertickets, Smartphone-Tickets oder Sicherheitsausweisen an das Kontrollterminal heran. Jedes Ticket muss innerhalb eines Zeitlimits geprüft und per Entscheidung (\emph{Einlass gewähren} oder \emph{Abweisen}) beurteilt werden. Nach jeder Entscheidung hält der Timer an und eine leicht verständliche Rückmeldung erklärt den Fehler oder bestätigt die richtige Erkennung. In der höchsten Stufe (Bundesliga) löst zudem ein präparierter QR-Code einmalig eine simulierte Terminalstörung aus.
+
+\subsection{Projektdetails}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Projektname:} GateKeeper -- Das Fake-Ticket-Foul
+    \item \textbf{Zeitraum:} WS 2026/2027 (Abgabe: 22. Dezember 2026)
+    \item \textbf{Zielgruppe:} Kinder und Jugendliche im Alter von 6 bis 14 Jahren
+    \item \textbf{Technologie:} Desktop-Anwendung in Java 21 (Swing, Java Sound), Build mit Maven
+    \item \textbf{Integration:} Einbettbares \texttt{JPanel} (\texttt{GatekeeperPanel}) für die \emph{darkIT}-Spielesammlung sowie eigenständiger Starter (\texttt{LocalGameLauncher})
+\end{itemize}
+
+\subsection{Architektur}
+Der Code trennt Spiellogik, Oberfläche und Anwendungssteuerung klar in drei Pakete:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \raggedright
+    \item \texttt{de.gatekeeper.logic}: \texttt{GatekeeperGame} (zentrale Zustandsmaschine), \texttt{GameStage} (Stufen, Regeln und Bewertung), \texttt{ControlCase} (Datenmodell und Ressourcen-Loader für \texttt{control\_cases.txt}), \texttt{FeatureType}, \texttt{TerminalRecovery} (3-stufiges Wiederherstellungs-Minispiel), \texttt{EverydaySafetyAdvice} sowie \texttt{Leaderboard} (persistente TSV-Bestenliste pro Stufe).
+    \item \texttt{de.gatekeeper.ui}: \texttt{Theme} (Farbpalette, \emph{Jersey-15}-Font, Bild-/Icon-Cache, Swing-Factory-Methoden und Sicherheitsbox), \texttt{SoundPlayer} (WAV-Effekte und Stadion-Ambience), \texttt{GameplayHudBar} sowie die neun Ansichten (\texttt{MainMenuView}, \texttt{StageSelectionView}, \texttt{BriefingView}, \texttt{GameView}, \texttt{FeedbackView}, \texttt{TerminalDisruptionView}, \texttt{ResultView}, \texttt{LeaderboardView}, \texttt{RulesView}).
+    \item \texttt{de.gatekeeper.app}: \texttt{GatekeeperPanel} (Ansichtswechsel per \texttt{CardLayout}, Swing-Timer, Verdrahtung von Logik, Audio und Bestenliste) sowie \texttt{LocalGameLauncher} (\texttt{JFrame}-Wrapper für den Einzelstart).
+\end{itemize}
+
+\texttt{GatekeeperPanel} akzeptiert im Konstruktor ein \texttt{Runnable onExit}, sodass der \emph{darkIT}-Host beim Beenden sauber in sein eigenes Menü zurückkehren kann. Alle Spiellogik-Klassen sind vollständig unabhängig von Swing und lassen sich headless testen.
+
+% ==================== 2 ANFORDERUNGEN ====================
+\section{Anforderungen}
+
+\subsection{Funktionale Anforderungen}
+\begin{description}[leftmargin=3.2em,style=nextline,itemsep=2pt]
+    \item[FA1] Der Nutzer kann zwischen drei Schwierigkeitsstufen wählen (\emph{Oberliga}, \emph{Regionalliga}, \emph{Bundesliga}).
+    \item[FA2] Vor Schichtbeginn zeigt ein Einsatz-Briefing die gültigen Ticket-Vorgaben, Sicherheitshinweise und den Ablauf.
+    \item[FA3] Im Kontrollterminal werden Fan-Dialog, Ticket-Merkmale und eine permanente Referenzbox (\emph{Heute gültig}) angezeigt.
+    \item[FA4] Der Nutzer entscheidet per Button oder Tastatur-Kürzel (\texttt{Alt+E} / \texttt{Alt+A}) über Einlass oder Abweisung.
+    \item[FA5] Eine richtige Entscheidung gibt \textbf{+10 Punkte}; eine falsche Entscheidung oder ein Zeitablauf kostet \textbf{1 Leben} (Start: 3 Leben).
+    \item[FA6] Nach jeder Entscheidung pausiert der Timer und eine Lern-Rückmeldung erklärt den konkreten Grund sowie drei Alltagsschritte.
+    \item[FA7] In der \emph{Bundesliga} löst ein präparierter QR-Code einmal pro Runde eine simulierte Terminalstörung mit drei Tastensequenzen aus.
+    \item[FA8] Der Nutzer kann das Spiel pausieren (\texttt{Esc}/\texttt{Pause}), die Regeln nachschlagen und den Ton umschalten.
+    \item[FA9] Nach Ende einer Runde werden Ergebnisstatistik und -- bei Qualifikation -- eine Namenseingabe für die stufenbezogene Top-10-Bestenliste angezeigt.
+    \item[FA10] Die Anwendung lässt sich sowohl eigenständig starten als auch über \texttt{GatekeeperPanel} in \emph{darkIT} einbinden.
+\end{description}
+
+\subsection{Nicht-funktionale Anforderungen}
+\begin{description}[leftmargin=3.2em,style=nextline,itemsep=2pt]
+    \item[NFA1] Die gesamte Spiellogik ist ohne GUI und ohne Audio-Hardware automatisiert testbar.
+    \item[NFA2] Der Spielablauf bleibt bei fehlender Bestenlistendatei, beschädigten Zeilen oder fehlender Audio-Ausgabe stabil.
+    \item[NFA3] Die Anwendung ist als ausführbare JAR-Datei unter 100\,MB verpackbar (aktuell \textbf{462\,KB}).
+    \item[NFA4] Alle Texte, Hinweise und Erklärungen sind kindgerecht auf Deutsch formuliert und im Pixel-Look gut lesbar.
+\end{description}
+
+% ==================== 3 USER STORIES ====================
+\section{User Stories}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|}
+\hline
+\textbf{User Story 1} & \textbf{Spielstufe wählen und Briefing lesen} \\ \hline
+Rolle & Ein Spieler \\ \hline
+Aktion & Ich möchte eine Liga wählen und vorab die Tagesvorgaben sehen \\ \hline
+Ziel & Um passend zu meinem Können zu starten und zu wissen, worauf ich achten muss \\ \hline
+Akzeptanzkriterien & Stufenauswahl bietet Oberliga, Regionalliga und Bundesliga; anschließend erscheint das Einsatz-Briefing mit Soll-Werten und Start-Button \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|}
+\hline
+\textbf{User Story 2} & \textbf{Tickets und Social Engineering prüfen} \\ \hline
+Rolle & Ein Spieler \\ \hline
+Aktion & Ich möchte Ticketdaten und Aussagen von Besuchern vergleichen \\ \hline
+Ziel & Um echte Fans einzulassen und Fälschungen, Phishing-Links sowie Manipulationen abzuweisen \\ \hline
+Akzeptanzkriterien & Richtige Entscheidungen bringen +10 Punkte, falsche kosten 1 Leben; auch Tickets mit gültigen Daten werden abgelehnt, wenn Social Engineering vorliegt \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|}
+\hline
+\textbf{User Story 3} & \textbf{Aus Rückmeldungen lernen} \\ \hline
+Rolle & Ein Spieler \\ \hline
+Aktion & Ich möchte nach jeder Entscheidung in Ruhe lesen, warum sie richtig oder falsch war \\ \hline
+Ziel & Um typische Betrugsmuster auch im Alltag sicher zu erkennen \\ \hline
+Akzeptanzkriterien & Der Timer stoppt auf dem Feedback-Screen; eine Erklärung nennt das genaue Indiz und die drei sicheren Schritte für verdächtige Nachrichten \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|}
+\hline
+\textbf{User Story 4} & \textbf{Terminalstörung beheben} \\ \hline
+Rolle & Ein Spieler in der Bundesliga \\ \hline
+Aktion & Ich möchte das gestörte Kontrollterminal über die angezeigte Tastensequenz wiederherstellen \\ \hline
+Ziel & Um die Schicht fortzusetzen und den Angriff zu bewältigen \\ \hline
+Akzeptanzkriterien & Drei Schritte (\texttt{AS}, \texttt{DFG}, \texttt{HJKL}) sind per Klick oder Tastatur eingebbar; Fehler/Zeitablauf kosten 1 Leben; nach Erfolg geht das Spiel beim selben Ticket ohne Zeitverlust weiter \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|}
+\hline
+\textbf{User Story 5} & \textbf{Highscore dauerhaft speichern} \\ \hline
+Rolle & Ein Spieler \\ \hline
+Aktion & Ich möchte mich nach einer guten Runde in die Bestenliste eintragen \\ \hline
+Ziel & Um meinen Rekord pro Stufe später wiederzusehen \\ \hline
+Akzeptanzkriterien & Bei Platzierung in den Top 10 zeigt der Ergebnisscreen das Namensfeld (Leer-Validierung); Einträge werden lokal pro Stufe in TSV-Dateien gespeichert \\ \hline
+\end{tabularx}
+\end{table}
+
+% ==================== 4 SCREENS ====================
+\section{Umgesetzte Screens}
+
+\subsection{Startseite (Hauptmenü)}
+\begin{figure}[H]
+    \centering
+    \screenimg{01_main_menu.png}
+    \caption{Hauptmenü mit Pixel-Art-Charakter-Showcase und direkter Ton-Umschaltung}
+\end{figure}
+
+\textbf{Beschreibung:} Die Startseite präsentiert Titel, Untertitel, sechs der zehn Pixel-Art-Charaktere (inklusive verdächtigem Techniker mit USB-Stick) sowie die Aktionsbuttons \emph{Regeln}, \emph{Neues Spiel}, \emph{Ton: An/Aus}, \emph{Bestenliste} und \emph{Beenden}.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Zentrierter, kontraststarker Aufbau in Stadionblau mit hervorgehobenem grünem Primärbutton
+    \item Ton-Toggle direkt im Hauptmenü (statt eines separaten Einstellungs-Screens)
+\end{itemize}
+
+\subsection{Regeln}
+\begin{figure}[H]
+    \centering
+    \screenimg{02_rules.png}
+    \caption{Regelansicht mit Spielprinzip, drei sicheren Schritten und Icon-Legende}
+\end{figure}
+
+\textbf{Beschreibung:} Erklärt Ziel, Ablauf, Punkte-/Lebenssystem sowie die drei Alltagsschritte bei verdächtigen Nachrichten. Unten fasst eine kompakte Legende die wichtigsten Spiel-Icons zusammen.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Scrollbarer Inhaltsbereich, damit die Ansicht auch in kleineren Fenstern nutzbar bleibt
+    \item Aus jeder Spielphase erreichbar; beim Öffnen während einer Runde läuft der Timer nicht weiter
+\end{itemize}
+
+\subsection{Stufenauswahl}
+\begin{figure}[H]
+    \centering
+    \screenimg{03_stage_selection.png}
+    \caption{Stufenauswahl mit farblicher Schwierigkeitskodierung und Stadion-Vorschau}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Eigenschaft} & \textbf{Oberliga (Leicht)} & \textbf{Regionalliga (Mittel)} & \textbf{Bundesliga (Schwer)} \\
+\midrule
+Kontrollfälle pro Runde & 5 & 10 & 15 \\
+Zeitlimit je Ticket & 30\,s & 30\,s & 25\,s \\
+Geprüfte Merkmale & 3 (Event, Datum, Code) & 5 (+ Absender, URL) & 6 (+ Hologramm) \\
+Ticket-Typ & Papierticket & Smartphone-Ticket & Sicherheitsausweis \\
+Terminalstörung & nein & nein & ja (einmalig) \\
+\bottomrule
+\end{tabular}
+\caption{Übersicht der drei Spielstufen}
+\end{table}
+
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Klare Ampelfarben (Grün, Amber, Rot) unterstützen die schnelle Einschätzung des Schwierigkeitsgrads
+    \item Sowohl der Button \emph{Stufe 1--3} als auch ein Klick auf die gesamte Karte starten das Briefing
+\end{itemize}
+
+\subsection{Einsatz-Briefing}
+\begin{figure}[H]
+    \centering
+    \screenimg{04_briefing.png}
+    \caption{Einsatz-Briefing am Beispiel der Regionalliga}
+\end{figure}
+
+\textbf{Beschreibung:} Vor dem ersten Ticket stellt das Einsatz-Briefing den heutigen Spieltag vor: links alle gültigen Soll-Werte (\emph{Event}, \emph{Datum}, \emph{Code-Start}, ggf. \emph{Absender}, \emph{Link-Start}, \emph{Sicherheit}), rechts spezifische Betrugswarnungen sowie Rundenablauf, darunter die Sicherheitsbox.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Die Soll-Werte werden dynamisch aus den \texttt{Rule}-Definitionen von \texttt{GameStage} erzeugt
+    \item Schnellstart per \texttt{Enter}, Rückkehr zur Stufenauswahl per \texttt{Esc}
+\end{itemize}
+
+\subsection{Spielfeld (Kontrollterminal)}
+\begin{figure}[H]
+    \centering
+    \screenimg{05_game_oberliga.png}
+    \caption{Kontrollterminal in der Oberliga (gültiges Papierticket)}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \screenimg{06_game_bundesliga.png}
+    \caption{Kontrollterminal in der Bundesliga (Subdomain-Phishing und Hologramm-Siegel)}
+\end{figure}
+
+\textbf{Beschreibung:} Links stehen der Fan-Name, die Stadion-Szene mit wechselndem Pixel-Art-Charakter (10 verschiedene Sprites) und die Sprechblase mit dem Dialog. Rechts zeigt das Kontrollterminal die Ticket-Vorlage (in der Bundesliga zusätzlich mit Hologramm-Siegel), alle Prüfmerkmale, die helle Referenzbox \emph{Heute gültig} sowie die Entscheidungsbuttons. Unten liegt die HUD-Leiste mit Punktestand, drei Herzen, \emph{Regeln}, \emph{Pause}, \emph{Ton} und \emph{Menü}. Bei Klick auf \emph{Pause} oder \texttt{Esc} blendet dieselbe Ansicht im Zentrum eine zentrierte Pause-Karte (\emph{Fortsetzen}, \emph{Regeln}, \emph{Zum Hauptmenü}) ein.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Permanente \emph{Heute gültig}-Box verhindert unnötiges Auswendiglernen und schult genaues Vergleichen
+    \item Lange Phishing-URLs werden automatisch an Trennzeichen (\texttt{/}, \texttt{.}, \texttt{@}, \texttt{-}) umgebrochen
+    \item Timer färbt sich in den letzten 5 Sekunden rot
+\end{itemize}
+
+\subsection{Lern-Feedback}
+\begin{figure}[H]
+    \centering
+    \screenimg{07_feedback.png}
+    \caption{Lern-Feedback nach korrekt abgewehrtem Social-Engineering-Versuch}
+\end{figure}
+
+\textbf{Beschreibung:} Zeigt Bewertung (\emph{Richtig!} in Grün oder \emph{Falsch!} in Rot), Punkte- oder Lebensänderung, die fallbezogene Erklärung und erneut die drei sicheren Schritte für den Alltag.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Der Timer bleibt während der Rückmeldung bewusst angehalten, damit Kinder ohne Zeitdruck lesen können
+    \item Der \emph{Weiter}-Button erhält automatisch den Fokus und lässt sich auch mit \texttt{Enter} auslösen
+\end{itemize}
+
+\subsection{Terminalstörung (Bundesliga)}
+\begin{figure}[H]
+    \centering
+    \screenimg{08_disruption.png}
+    \caption{Simulierte Terminalstörung mit aktiver Wiederherstellungs-Sequenz}
+\end{figure}
+
+\textbf{Beschreibung:} Ein präparierter QR-Code in der Bundesliga (\texttt{BL-ERR-999}) löst einmalig diese Spiel-Simulation aus. Nach Klick auf \emph{Wiederherstellung starten} müssen drei Tastenfolgen (\texttt{AS} in 6\,s, \texttt{DFG} in 4\,s, \texttt{HJKL} in 3\,s) über die Bildschirmtasten oder die Tastatur eingegeben werden.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Klar als Simulation gekennzeichnet; keinerlei Auswirkung auf das Betriebssystem
+    \item Während der Störung pausiert die Ticket-Restzeit, sodass nach erfolgreicher Reparatur fair weitergeprüft werden kann
+\end{itemize}
+
+\subsection{Rundenabschluss und Bestenliste}
+\begin{figure}[H]
+    \centering
+    \screenimg{09_result.png}
+    \caption{Ergebnisansicht mit integrierter Bestenlisten-Namenseingabe}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \screenimg{10_leaderboard.png}
+    \caption{Stufenbezogene Bestenliste (Beispielansicht für die Oberliga)}
+\end{figure}
+
+\textbf{Beschreibung:} Der Ergebnisscreen nennt Grund (\emph{Alle Tickets wurden bearbeitet.} oder \emph{Keine Leben mehr übrig.}), Gesamtpunktzahl und Statistik (richtig, falsch, Restleben, ggf. Zeitabläufe). Qualifiziert sich der Score für die Top 10, erscheint direkt im Ergebnisscreen ein umrandetes Namensfeld. Die Bestenliste zeigt die Top 10 getrennt nach \emph{Oberliga}, \emph{Regionalliga} und \emph{Bundesliga} in einer zebra-gestreiften Tabelle.\\
+\textbf{Design-Entscheidungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Namenseingabe direkt in \texttt{ResultView} integriert (spart einen separaten Modal-Screen)
+    \item Leere Namen werden direkt vor Ort mit einem roten Hinweis abgefangen
+\end{itemize}
+
+% ==================== 5 BENUTZERFLUSS ====================
+\section{Benutzerfluss}
+
+\subsection{Hauptfluss: Vom Start bis zum Rundenende}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item Der Nutzer startet die Anwendung und sieht das Hauptmenü.
+    \item Optional öffnet der Nutzer die Regeln, die Bestenliste oder schaltet den Ton um.
+    \item Nach Klick auf \emph{Neues Spiel} wählt der Nutzer eine Liga (\emph{Oberliga}, \emph{Regionalliga} oder \emph{Bundesliga}).
+    \item Im Einsatz-Briefing liest der Nutzer die Tagesvorgaben und startet die Schicht.
+    \item Im Kontrollterminal prüft der Nutzer Fan-Dialog und Ticketdaten gegen \emph{Heute gültig} und wählt \emph{Einlass gewähren} oder \emph{Abweisen}.
+    \item Der Timer pausiert und der Feedback-Screen erklärt das Ergebnis; mit \emph{Weiter} folgt der nächste Fall.
+    \item In der Bundesliga tritt einmalig die Terminalstörung auf, die über drei Tastensequenzen behoben wird.
+    \item Nach dem letzten Ticket oder bei 0 Leben erscheint die Ergebnisansicht mit optionalem Bestenlisten-Eintrag, Neustart oder Rückkehr ins Hauptmenü.
+\end{enumerate}
+
+\subsection{Ablaufdiagramm}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.85cm and 1.3cm,
+    box/.style={
+        rectangle, rounded corners=3pt, draw=nodedraw, thick,
+        fill=nodebg, minimum width=2.9cm, minimum height=0.85cm,
+        align=center, font=\small
+    },
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=nodedraw}
+]
+    \node[box] (menu) {Startseite};
+    \node[box, right=1.8cm of menu] (rules) {Regeln};
+    \node[box, below=of menu] (stage) {Stufenauswahl};
+    \node[box, below=of stage] (brief) {Einsatz-Briefing};
+    \node[box, below=of brief] (game) {Kontrollterminal};
+    \node[box, left=2.0cm of game] (pause) {Pause-Overlay};
+    \node[box, right=1.8cm of game] (disrupt) {Terminalstörung\\(Bundesliga)};
+    \node[box, below=of game] (feedback) {Lern-Feedback};
+    \node[box, below=of feedback] (result) {Ergebnis \&\\Name eintragen};
+    \node[box, right=1.8cm of result] (board) {Bestenliste};
+
+    \draw[<->, arrow] (menu) -- (rules);
+    \draw[<->, arrow] (menu) -- (stage);
+    \draw[<->, arrow] (stage) -- (brief);
+    \draw[arrow] (brief) -- (game);
+    \draw[<->, arrow] (game) -- node[above, font=\scriptsize]{Esc / Pause} (pause);
+    \draw[<->, arrow] (game) -- node[above, font=\scriptsize]{QR-Angriff} (disrupt);
+    \draw[arrow] (game) -- node[right, font=\scriptsize]{Entscheidung} (feedback);
+    \draw[arrow] (feedback.east) -- ++(0.65,0) |- node[pos=0.25, right, font=\scriptsize]{nächstes Ticket} ([yshift=-0.22cm]game.east);
+    \draw[arrow] (feedback) -- node[right, font=\scriptsize]{Ende / 0 Leben} (result);
+    \draw[arrow] (result.west) -- ++(-0.85,0) |- node[pos=0.25, left, font=\scriptsize]{Erneut} ([yshift=-0.22cm]game.west);
+    \draw[<->, arrow] (result) -- (board);
+    \draw[arrow] (board.east) -- ++(0.55,0) |- node[pos=0.18, right, font=\scriptsize]{Menü} ([yshift=0.35cm]rules.north) -| (menu.north);
+\end{tikzpicture}
+\caption{Zustands- und Navigationsfluss durch GateKeeper}
+\end{figure}
+
+% ==================== 6 DESIGN UND STYLE GUIDELINES ====================
+\section{Design- und Style Guidelines}
+
+\subsection{Farbpalette}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l l Y}
+\toprule
+\textbf{Farbe} & \textbf{Hex} & \textbf{RGB} & \textbf{Verwendung} \\
+\midrule
+\swatch{swatchdark} Stadion-Nacht & \texttt{\#0B132B} & 11, 19, 43 & Hintergrund aller Screens \\
+\swatch{swatchpanel} Panel-Blau & \texttt{\#14213D} & 20, 33, 61 & Header, HUD-Leiste, Panels, Tabellenkopf \\
+\swatch{swatchsurface} Fläche & \texttt{\#1E293B} & 30, 41, 59 & Timer-Box, Terminal-Bühne, inaktive Filter \\
+\swatch{swatchcard} Karten-Weiß & \texttt{\#F8FAFC} & 248, 250, 252 & Inhalts-/Dialogkarten, \emph{Heute gültig}-Box \\
+\swatch{swatchcardalt} Karten-Grau & \texttt{\#E2E8F0} & 226, 232, 240 & Sicherheitsbox, Erklärung, Zebra-Zeilen \\
+\swatch{skyaccent} Himmelblau & \texttt{\#38BDF8} & 56, 189, 248 & Akzentrahmen, Merkmallabels \\
+\swatch{swatchborderdark} Tiefdunkel & \texttt{\#0F172A} & 15, 23, 42 & Fließtext auf hellen Karten, Außenrahmen \\
+\swatch{swatchgreen} Grün & \texttt{\#16A34A} & 22, 163, 74 & \emph{Einlass}, \emph{Neues Spiel}, Richtig, Oberliga \\
+\swatch{swatchred} Rot & \texttt{\#DC2626} & 220, 38, 38 & \emph{Abweisen}, Beenden, Falsch, Bundesliga, Störung \\
+\swatch{swatchblue} Blau & \texttt{\#2563EB} & 37, 99, 235 & Navigation, Regeln, Bestenliste, Ergebnis-Score \\
+\swatch{swatchamber} Amber & \texttt{\#F59E0B} & 245, 158, 11 & Timer, Punkte, Regionalliga, Pause, Warnrahmen \\
+\bottomrule
+\end{tabularx}
+\caption{Zentrale Farbpalette aus \texttt{de.gatekeeper.ui.Theme}}
+\end{table}
+
+\subsection{Typographie}
+Als einheitliche Schriftart wird die Pixel-Schrift \textbf{Jersey 15} (\texttt{Jersey15-Regular.ttf}) eingebettet. Sie deckt sämtliche deutschen Umlaute sowie das \emph{ß} vollständig ab. Bei einem Ladefehler fällt das Theme auf \texttt{Font.MONOSPACED} zurück.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Haupttitel (Startseite):} 48\,pt
+    \item \textbf{Screen-Titel (\texttt{FONT\_TITLE}):} 44\,pt
+    \item \textbf{Überschriften (\texttt{FONT\_HEADING}):} 30\,pt
+    \item \textbf{Untertitel / Tabellen (\texttt{FONT\_SUBTITLE}):} 24\,pt
+    \item \textbf{Buttons \& HUD (\texttt{FONT\_BUTTON}, \texttt{FONT\_HUD}):} 22\,pt
+    \item \textbf{Fließtext \& Dialoge (\texttt{FONT\_BODY}):} 19\,pt
+    \item \textbf{Ticketmerkmale \& Referenzbox:} 15--17\,pt
+\end{itemize}
+
+\subsection{Komponenten-Spezifikationen und Medien}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Standardfenster:} $960 \times 640$\,px (\texttt{LocalGameLauncher}), flexibel über Swing-Layouts skalierbar.
+    \item \textbf{Pixel-Rahmen:} Zweifacher scharfer Rahmen (3\,px Außenrahmen \texttt{\#0F172A} + 2\,px Akzentrahmen), Buttons mit \texttt{BasicButtonUI}, Hover-Aufhellung (+22 RGB), Hand-Cursor und Tastatur-Mnemonics.
+    \item \textbf{Grafik-Skalierung:} Alle Sprites, Ticket-Vorlagen, Icons und Stadion-Hintergründe werden mit \emph{Nearest-Neighbor}-Interpolation verlustfrei skaliert und im Cache vorgehalten.
+    \item \textbf{Tastatursteuerung:} \texttt{Esc} (Pause/Zurück/Beenden), \texttt{Enter} (Start im Briefing, Weiter im Feedback, Start bei Störung), \texttt{Alt+E} / \texttt{Alt+A} (Einlass/Abweisen), \texttt{A--Z}/\texttt{0--9} während der Terminalstörung.
+    \item \textbf{Medien \& Lizenzen:}
+    \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+        \item \emph{Schriftart:} \texttt{Jersey15-Regular.ttf} (Sarah Cadigan-Fried, Google Fonts, Lizenz: SIL Open Font License 1.1).
+        \item \emph{Grafiken (31 PNGs):} Eigens für das Projekt erstellte Pixel-Art-Assets (10 Fan-/Techniker-Sprites, 3 Stadion-Hintergründe, 3 Ticket-Vorlagen, 14 UI-Icons, 1 Menü-Banner).
+        \item \emph{Audio (4 WAVs):} Eigens synthetisierte 44,1-kHz-/16-Bit-PCM-Soundeffekte (\texttt{scan\_ok.wav}, \texttt{scan\_error.wav}, \texttt{glitch\_alert.wav}, \texttt{stadium\_loop.wav}). Es werden keine externen lizenzpflichtigen Dritt-Audiodateien eingebunden.
+    \end{itemize}
+\end{itemize}
+
+% ==================== 7 TEST-SZENARIEN ====================
+\section{Test-Szenarien}
+
+\subsection{Automatisierte Tests}
+Projekt und Build werden mit Maven und \textbf{JUnit 5} geprüft (\texttt{mvn test}). Alle \textbf{20 Tests in 6 Testklassen} laufen headless ohne Fehler durch:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \texttt{GameStageAndCatalogTest} (3 Tests): Prüft alle 30 Fälle aus \texttt{control\_cases.txt} auf exakte erwartete Entscheidung, Regel-Matching (\emph{exact}, \emph{prefix}, \emph{wildcard}, fehlende Werte), Social Engineering und Sicherheitstipps.
+    \item \texttt{TerminalRecoveryTest} (2 Tests): Prüft den kompletten 3-Schritte-Durchlauf (\texttt{AS}, \texttt{DFG}, \texttt{HJKL}), Case-Insensitivity, Fehler-/Timeout-Reset und Guard-Exceptions.
+    \item \texttt{GatekeeperGameTest} (6 Tests): Prüft Oberliga-Komplettdurchlauf, Spielende bei 0 Leben, Ticket-Timeout, Pause/Fortsetzen aus Spiel und Feedback sowie Bundesliga-Terminalstörung inkl. Fehler und Menü-Abbruch.
+    \item \texttt{LeaderboardTest} (3 Tests): Prüft fehlende Dateien, Überspringen korrupter/negativer Zeilen, Sortierung, Top-10-Limit, Qualifikationsprüfung, Namensbereinigung und Persistenz pro Stufe.
+    \item \texttt{ThemeAndSoundTest} (3 Tests): Prüft alle 31 Bild-Assets, Nearest-Neighbor-Skalierung, \emph{Jersey 15} inkl. Umlaute, alle 4 PCM-WAV-Streams und stummgeschalteten \texttt{SoundPlayer}.
+    \item \texttt{GameplayFlowUiTest} (3 E2E-UI-Tests): Testet Hauptmenü (Ton/Regeln/Exit), kompletten Oberliga-Durchlauf inkl. Pause, Regel-Timerstopp, Leer-Validierung und Bestenlisten-Eintrag sowie die Bundesliga-Störung per Button und Tastatur.
+\end{itemize}
+
+\subsection{Szenario 1: Gültiges Ticket einlassen}
+\textbf{Schritte:} 1.~Oberliga starten und Briefing bestätigen. 2.~Beim ersten Fall (\texttt{OL-1042}) \emph{Einlass gewähren} wählen.\\
+\textbf{Erwartetes Ergebnis:} Feedback zeigt \emph{Richtig!}, +10 Punkte, 3 Herzen bleiben erhalten, Timer steht still.
+
+\subsection{Szenario 2: Phishing oder Social Engineering abweisen}
+\textbf{Schritte:} 1.~In der Oberliga bei \emph{Leon} (PIN-Nachfrage trotz gültigem Ticket) oder in der Bundesliga bei \emph{Sara} (Subdomain-Phishing) \emph{Abweisen} wählen.\\
+\textbf{Erwartetes Ergebnis:} Feedback bestätigt die Abweisung (+10 Punkte) und erklärt das konkrete Betrugsmuster samt Alltagstipps.
+
+\subsection{Szenario 3: Zeitablauf und Pause / Regeln}
+\textbf{Schritte:} 1.~Im laufenden Spiel \emph{Pause} (oder \texttt{Esc}) bzw. \emph{Regeln} öffnen und mehrere Sekunden warten. 2.~Zurückkehren und einen Timer ablaufen lassen.\\
+\textbf{Erwartetes Ergebnis:} Während Pause und Regeln stoppt der Timer; ein echter Zeitablauf zieht genau 1 Leben ab und wechselt zum nächsten Fall.
+
+\subsection{Szenario 4: Terminalstörung in der Bundesliga}
+\textbf{Schritte:} 1.~In der Bundesliga bis zum Fall \texttt{BL-ERR-999} spielen. 2.~\emph{Wiederherstellung starten} drücken und \texttt{AS}, \texttt{DFG}, \texttt{HJKL} eingeben.\\
+\textbf{Erwartetes Ergebnis:} Das Terminal wird wiederhergestellt und derselbe Fall erscheint mit unveränderter Restzeit.
+
+\subsection{Szenario 5: Bestenlisten-Eintrag und Neustart}
+\textbf{Schritte:} 1.~Oberliga mit Punkten abschließen. 2.~Erst leeren Namen absenden, dann gültigen Namen eingeben. 3.~Zurückgehen und erneut starten.\\
+\textbf{Erwartetes Ergebnis:} Leerer Name wird abgefangen; gültiger Eintrag erscheint sortiert in der Bestenliste und bleibt nach Neustart der Anwendung erhalten.
+
+% ==================== 8 PROBLEME UND ERKENNTNISSE ====================
+\section{Probleme und Erkenntnisse}
+
+\subsection{Erfolge}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Konsequente Pixel-Art-Gestaltung mit eigener Schriftart (\emph{Jersey 15}), 10 Charakteren, 3 Stadien und passenden Sounds.
+    \item Starke pädagogische Ausrichtung durch Einsatz-Briefing, permanente \emph{Heute gültig}-Box, 30 realistische Phishing-/Social-Engineering-Fälle und ruhige Lern-Rückmeldungen.
+    \item Hohe Testabdeckung inklusive echter Swing-E2E-UI-Tests.
+    \item Klare Trennung von Spiellogik, Oberfläche und Anwendungssteuerung.
+\end{itemize}
+
+\subsection{Gelöste Probleme}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Problem:} Lange Phishing-URLs sprengten im Kontrollterminal die rechte Spalte.\\
+    \textbf{Lösung:} Automatischer HTML-Umbruch (\texttt{wrapLongToken}) an URL-Trennzeichen wie \texttt{/}, \texttt{.}, \texttt{@}, \texttt{-}, \texttt{?} und \texttt{\&}.
+    \item \textbf{Problem:} Der Timer lief weiter, während der Nutzer die Regeln las oder Feedback betrachtete.\\
+    \textbf{Lösung:} Zentrale Zustandsprüfung in \texttt{GatekeeperGame.tick()} und \texttt{GatekeeperPanel.\allowbreak tickOnce()}, sodass die Zeit nur im aktiven Zustand \texttt{GAME} oder während der gestarteten Terminalstörung abläuft.
+    \item \textbf{Problem:} \texttt{UnsupportedClassVersionError} durch abweichende Java-Versionen beim Kompilieren und Starten.\\
+    \textbf{Lösung:} Festes \texttt{<maven.compiler.release>21</maven.compiler.release>} in der \texttt{pom.xml}.
+\end{itemize}
+
+\subsection{Zukünftige Verbesserungen}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Layout-Feinschliff für das Standardfenster $960 \times 640$\,px (kompaktere Abstände in der Bundesliga-Ansicht und breitere Spalte \emph{Punkte} in der Bestenliste, damit die Überschrift nicht abgekürzt wird).
+    \item Dynamische Mischung der Fallreihenfolge innerhalb einer Stufe für noch höheren Wiederspielwert.
+    \item Zusätzliche, auswechselbare Fallpakete (z.\,B. Alltagsszenarien aus Schule und Chat-Apps).
+    \item Optionale Tastatur-Kurzbefehle ohne \texttt{Alt}-Modifikator sowie erweiterte Barrierefreiheit (Kontrast-/Symbolmodus).
+\end{itemize}
+
+% ==================== 9 FAZIT ====================
+\section{Fazit}
+GateKeeper verbindet ein motivierendes, optisch stimmiges Pixel-Art-Spielprinzip mit konkreter IT-Sicherheitsbildung für Kinder und Jugendliche. Statt abstrakter Warnungen üben die Spielenden direkt an glaubwürdigen Tickets, Phishing-Links und Social-Engineering-Gesprächen, warum man nicht jedem Code, Absender oder Zeitdruck vertrauen darf. Die klare 3-Paket-Architektur hält die Codebasis übersichtlich und leicht wartbar, während 20 automatisierte Logik- und UI-Tests die Zuverlässigkeit absichern.
+
+% ==================== ANHANG ====================
+\appendix
+
+\section{Prüfregeln und Kontrollfälle}
+Die 30 kuratierten Kontrollfälle liegen UTF-8-kodiert in der Datei\\
+\texttt{src/main/resources/data/control\_cases.txt}\\
+im Pipe-getrennten Format (jeweils ein Fall pro Zeile):\\
+{\small\texttt{STAGE|EXPECTED|FAN|DIALOG|EXPLANATION|DISRUPTION|SOCIAL\_ENG|FEATURES}}\\
+\texttt{GameStage.evaluate(...)} prüft in dieser Reihenfolge:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+    \item \textbf{Social Engineering:} Markierte Täuschungsversuche (z.\,B. PIN-Anfrage, VIP-Zeitdruck, Lockangebot, falsche Autorität, USB-Stick) werden immer abgewiesen -- selbst wenn alle Ticketdaten formal stimmen.
+    \item \textbf{Terminalstörung:} Der präparierte QR-Code (\texttt{BL-ERR-999}) wird als Angriff erkannt und abgewiesen.
+    \item \textbf{Merkmalsregeln:} Exakter Vergleich (z.\,B. Event, Datum, \texttt{Hologramm OK}) oder Präfix-Vergleich (\texttt{prefix:OL-}, \texttt{prefix:RL-}, \texttt{prefix:BL-}, offizielle HTTPS-Domains).
+\end{enumerate}
+
+Typische Fehlermuster über die drei Ligen (Oberliga: 5 Fälle [2 Einlass / 3 Abweisen], Regionalliga: 10 Fälle [4 / 6], Bundesliga: 15 Fälle [6 / 9]): fehlender Barcode, Zahlendreher beim Datum, Subdomain-Phishing (\texttt{...arena.de.login-check.org}), Typosquatting (\texttt{arnea}), falsche TLD (\texttt{.com} statt \texttt{.de}), unverschlüsseltes \texttt{http://}, Homoglyphe (\texttt{Hologramm 0K} mit Null statt \texttt{O}) sowie Social Engineering.
+
+\section{Technische Details}
+\textbf{Voraussetzungen:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Java 21 oder neuer (\texttt{maven.compiler.release = 21})
+    \item Maven 3.8 oder neuer
+    \item Bibliotheken zur Laufzeit: ausschließlich die Java-Standardbibliothek (Swing, Java Sound, ImageIO)
+    \item Tests: JUnit 5 (\texttt{org.junit.jupiter:junit-jupiter:5.11.4})
+\end{itemize}
+
+\textbf{Bauen, Testen und Starten:}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item Testen: \texttt{mvn test}
+    \item Paketieren: \texttt{mvn package} (erzeugt \texttt{target/gatekeeper-1.0-SNAPSHOT.jar}, 462\,KB)
+    \item Eigenständig starten: \texttt{java -jar target/gatekeeper-1.0-SNAPSHOT.jar}
+    \item Integration in \emph{darkIT}: \texttt{new GatekeeperPanel(onExit)}
+    \item Speicherort der Bestenlisten:\\
+    {\small\texttt{\textasciitilde/.gatekeeper/leaderboards/leaderboard\_<stufe>.tsv}}
+\end{itemize}
+
+\end{document}

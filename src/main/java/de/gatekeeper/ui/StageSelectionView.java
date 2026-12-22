@@ -6,7 +6,6 @@ import de.gatekeeper.ui.AssetLoader.ImageAsset;
 import de.gatekeeper.ui.PixelTheme.PixelImagePanel;
 
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
@@ -33,11 +32,14 @@ public final class StageSelectionView extends JPanel {
         UiControls.configureScreen(this, 14, 20, 28);
         setLayout(new BorderLayout(14, 18));
 
-        add(buildHeader(), BorderLayout.NORTH);
+        JPanel header = UiControls.transparentPanel(new BorderLayout(0, 4));
+        header.add(UiControls.label("Stufenauswahl", PixelTheme.FONT_TITLE, PixelTheme.TEXT_LIGHT), BorderLayout.CENTER);
+        header.add(UiControls.label("Jede Stufe bringt neue Schwierigkeiten und Mechaniken",
+                PixelTheme.FONT_BODY, PixelTheme.TEXT_MUTED), BorderLayout.SOUTH);
+        add(header, BorderLayout.NORTH);
 
         GameStage[] stages = GameStage.values();
-        JPanel grid = new JPanel(new GridLayout(1, stages.length, 14, 0));
-        grid.setOpaque(false);
+        JPanel grid = UiControls.transparentPanel(new GridLayout(1, stages.length, 14, 0));
         for (int i = 0; i < stages.length; i++) {
             grid.add(buildStageColumn(assets, stages[i], i + 1, onStageSelected));
         }
@@ -47,41 +49,12 @@ public final class StageSelectionView extends JPanel {
         UiControls.bindEscape(this, "back", onBack);
     }
 
-    private static JPanel buildHeader() {
-        JPanel header = new JPanel(new BorderLayout(0, 4));
-        header.setOpaque(false);
-
-        JLabel title = new JLabel("Stufenauswahl", SwingConstants.CENTER);
-        title.setFont(PixelTheme.FONT_TITLE);
-        title.setForeground(PixelTheme.TEXT_LIGHT);
-        header.add(title, BorderLayout.CENTER);
-
-        JLabel subline = new JLabel(
-                "Jede Stufe bringt neue Schwierigkeiten und Mechaniken",
-                SwingConstants.CENTER);
-        subline.setFont(PixelTheme.FONT_BODY);
-        subline.setForeground(PixelTheme.TEXT_MUTED);
-        header.add(subline, BorderLayout.SOUTH);
-
-        return header;
-    }
-
-    private static JPanel buildStageColumn(AssetLoader assets,
-                                           GameStage stage,
-                                           int stageNumber,
+    private static JPanel buildStageColumn(AssetLoader assets, GameStage stage, int stageNumber,
                                            Consumer<GameStage> onSelect) {
         Color accent = difficultyColor(stage.getDifficulty());
-        JPanel column = new JPanel(new BorderLayout(0, 12));
-        column.setOpaque(false);
-
-        JButton stageButton = UiControls.button(
-                "Stufe " + stageNumber,
-                Character.forDigit(stageNumber, 10),
-                accent,
-                assets.loadIcon(ImageAsset.ICON_PLAY, 20),
-                () -> onSelect.accept(stage));
-        stageButton.setPreferredSize(new Dimension(200, 52));
-        column.add(stageButton, BorderLayout.NORTH);
+        JPanel column = UiControls.transparentPanel(new BorderLayout(0, 12));
+        column.add(UiControls.sizedButton("Stufe " + stageNumber, Character.forDigit(stageNumber, 10), accent,
+                assets.loadIcon(ImageAsset.ICON_PLAY, 20), 200, 52, () -> onSelect.accept(stage)), BorderLayout.NORTH);
 
         JPanel card = UiControls.cardPanel(new BorderLayout(0, 10), PixelTheme.BG_PANEL, accent);
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -92,30 +65,19 @@ public final class StageSelectionView extends JPanel {
             }
         });
 
-        JPanel titles = new JPanel(new GridLayout(2, 1, 0, 2));
-        titles.setOpaque(false);
-
-        JLabel difficulty = new JLabel(stage.getDifficulty().getDisplayName(), SwingConstants.CENTER);
-        difficulty.setFont(PixelTheme.FONT_HEADING);
-        difficulty.setForeground(PixelTheme.TEXT_LIGHT);
-        titles.add(difficulty);
-
-        JLabel league = new JLabel(stage.getDisplayName(), SwingConstants.CENTER);
-        league.setFont(PixelTheme.FONT_SUBTITLE);
-        league.setForeground(accent);
-        titles.add(league);
+        JPanel titles = UiControls.transparentPanel(new GridLayout(2, 1, 0, 2));
+        titles.add(UiControls.label(stage.getDifficulty().getDisplayName(), PixelTheme.FONT_HEADING, PixelTheme.TEXT_LIGHT));
+        titles.add(UiControls.label(stage.getDisplayName(), PixelTheme.FONT_SUBTITLE, accent));
         card.add(titles, BorderLayout.NORTH);
 
         PixelImagePanel stageImage = new PixelImagePanel(assets.loadStageBackground(stage));
         stageImage.setPreferredSize(new Dimension(220, 150));
         card.add(stageImage, BorderLayout.CENTER);
 
-        JLabel description = new JLabel(
+        JLabel description = UiControls.label(
                 "<html><div style='text-align:center;'>" + stageDescriptionHtml(stage) + "</div></html>",
-                SwingConstants.CENTER);
+                PixelTheme.FONT_BODY, PixelTheme.TEXT_MUTED);
         description.setVerticalAlignment(SwingConstants.TOP);
-        description.setFont(PixelTheme.FONT_BODY);
-        description.setForeground(PixelTheme.TEXT_MUTED);
         description.setPreferredSize(new Dimension(220, 76));
         description.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         card.add(description, BorderLayout.SOUTH);

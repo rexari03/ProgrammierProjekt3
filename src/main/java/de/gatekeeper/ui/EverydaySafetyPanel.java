@@ -4,7 +4,6 @@ import de.gatekeeper.domain.EverydaySafetyAdvice;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
@@ -13,21 +12,14 @@ final class EverydaySafetyPanel extends JPanel {
     EverydaySafetyPanel() {
         super(new BorderLayout(0, 8));
         setBackground(PixelTheme.BG_CARD_ALT);
-        setBorder(PixelTheme.pixelBorder(
-                PixelTheme.BORDER_DARK, PixelTheme.ACCENT_AMBER, 8, 12));
+        setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.ACCENT_AMBER, 8, 12));
+        add(UiControls.label(EverydaySafetyAdvice.TITLE, PixelTheme.FONT_SUBTITLE, PixelTheme.TEXT_DARK),
+                BorderLayout.NORTH);
 
-        JLabel heading = new JLabel(EverydaySafetyAdvice.TITLE, SwingConstants.CENTER);
-        heading.setFont(PixelTheme.FONT_SUBTITLE);
-        heading.setForeground(PixelTheme.TEXT_DARK);
-        add(heading, BorderLayout.NORTH);
-
-        JPanel actions = new JPanel(new GridLayout(1, EverydaySafetyAdvice.actions().size(), 10, 0));
-        actions.setOpaque(false);
+        JPanel actions = UiControls.transparentPanel(new GridLayout(1, EverydaySafetyAdvice.actions().size(), 10, 0));
         for (String action : EverydaySafetyAdvice.actions()) {
-            JLabel label = new JLabel("<html><div style='text-align:center; width:135px;'>"
-                    + UiControls.escapeHtml(action) + "</div></html>", SwingConstants.CENTER);
-            label.setFont(PixelTheme.FONT_BODY);
-            label.setForeground(PixelTheme.TEXT_DARK);
+            JLabel label = UiControls.label(UiControls.htmlBlock(action, 135, true),
+                    PixelTheme.FONT_BODY, PixelTheme.TEXT_DARK);
             label.setAlignmentY(Component.CENTER_ALIGNMENT);
             actions.add(label);
         }

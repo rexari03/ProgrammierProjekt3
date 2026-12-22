@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
@@ -184,6 +185,28 @@ class GameplayFlowUiTest {
         assertEverydaySafetyAdvice(view);
         assertTrue(containsLabelText(view, "Nicht raten"));
         assertTrue(containsLabelText(view, "Punkte und Leben"));
+    }
+
+    @Test
+    void settingsViewSyncSoundReflectsExternalSoundChanges() {
+        AtomicBoolean soundEnabled = new AtomicBoolean(true);
+        SettingsView view = new SettingsView(
+                new AssetLoader(),
+                soundEnabled::get,
+                () -> soundEnabled.set(!soundEnabled.get()),
+                () -> { });
+
+        JCheckBox checkBox = findComponent(view, JCheckBox.class);
+        assertNotNull(checkBox);
+        assertTrue(checkBox.isSelected());
+
+        soundEnabled.set(false);
+        view.syncSound();
+        assertFalse(checkBox.isSelected());
+
+        soundEnabled.set(true);
+        view.syncSound();
+        assertTrue(checkBox.isSelected());
     }
 
     @Test

@@ -3,7 +3,6 @@ package de.gatekeeper.ui;
 import de.gatekeeper.domain.GameStage;
 import de.gatekeeper.ui.AssetLoader.ImageAsset;
 
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -19,10 +18,13 @@ import java.util.function.Consumer;
 
 public final class LeaderboardNameEntryView extends JPanel {
     private final Consumer<String> onSubmit;
-    private final JLabel stageLabel = new JLabel("", SwingConstants.LEFT);
-    private final JLabel scoreLabel = new JLabel("", SwingConstants.LEFT);
+    private final JLabel stageLabel = UiControls.label("", PixelTheme.FONT_SUBTITLE,
+            PixelTheme.TEXT_DARK, SwingConstants.LEFT);
+    private final JLabel scoreLabel = UiControls.label("", PixelTheme.FONT_SUBTITLE,
+            PixelTheme.ACCENT_BLUE, SwingConstants.LEFT);
     private final JTextField nameField = new JTextField(18);
-    private final JLabel warningLabel = new JLabel("Bitte gib einen Namen ein.", SwingConstants.CENTER);
+    private final JLabel warningLabel = UiControls.label("Bitte gib einen Namen ein.",
+            PixelTheme.FONT_BODY, PixelTheme.ACCENT_RED);
 
     public LeaderboardNameEntryView(AssetLoader assets, Consumer<String> onSubmit, Runnable onCancel) {
         Objects.requireNonNull(assets, "assets");
@@ -30,10 +32,8 @@ public final class LeaderboardNameEntryView extends JPanel {
         Objects.requireNonNull(onCancel, "onCancel");
 
         UiControls.configureScreen(this, 14, 16, 24);
-
         add(UiControls.mockupHeader("Bestenliste", null), BorderLayout.NORTH);
         add(UiControls.wrapCentered(buildCard(assets, onCancel)), BorderLayout.CENTER);
-
         UiControls.bindEscape(this, "cancel", onCancel);
     }
 
@@ -49,22 +49,7 @@ public final class LeaderboardNameEntryView extends JPanel {
     }
 
     private JPanel buildCard(AssetLoader assets, Runnable onCancel) {
-        JPanel card = UiControls.cardPanel(new GridBagLayout(), PixelTheme.BG_CARD, PixelTheme.BORDER_ACCENT);
-        card.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_ACCENT, 24, 36));
-
-        JLabel heading = new JLabel("Neuer Eintrag", SwingConstants.CENTER);
-        heading.setFont(PixelTheme.FONT_TITLE);
-        heading.setForeground(PixelTheme.TEXT_DARK);
-
-        stageLabel.setFont(PixelTheme.FONT_SUBTITLE);
-        stageLabel.setForeground(PixelTheme.TEXT_DARK);
-
-        scoreLabel.setFont(PixelTheme.FONT_SUBTITLE);
-        scoreLabel.setForeground(PixelTheme.ACCENT_BLUE);
-
-        JLabel namePrompt = new JLabel("Name:", SwingConstants.LEFT);
-        namePrompt.setFont(PixelTheme.FONT_SUBTITLE);
-        namePrompt.setForeground(PixelTheme.TEXT_DARK);
+        JPanel card = UiControls.cardPanel(new GridBagLayout(), PixelTheme.BG_CARD, PixelTheme.BORDER_ACCENT, 24, 36);
 
         nameField.setFont(PixelTheme.FONT_BUTTON);
         nameField.setForeground(PixelTheme.TEXT_DARK);
@@ -72,28 +57,20 @@ public final class LeaderboardNameEntryView extends JPanel {
         nameField.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_ACCENT, 6, 10));
         nameField.setPreferredSize(new Dimension(380, 46));
         nameField.addActionListener(event -> submit());
-
-        warningLabel.setFont(PixelTheme.FONT_BODY);
-        warningLabel.setForeground(PixelTheme.ACCENT_RED);
         warningLabel.setVisible(false);
 
-        JPanel buttons = new JPanel(new GridLayout(1, 2, 16, 0));
-        buttons.setOpaque(false);
-        JButton submitBtn = UiControls.sizedButton("Eintragen", 'E', PixelTheme.ACCENT_GREEN,
-                assets.loadIcon(ImageAsset.ICON_ALLOW, 20), 182, 46, this::submit);
-        JButton cancelBtn = UiControls.sizedButton("Abbrechen", 'A', PixelTheme.ACCENT_RED,
-                assets.loadIcon(ImageAsset.ICON_REJECT, 20), 182, 46, onCancel);
-        buttons.add(submitBtn);
-        buttons.add(cancelBtn);
+        JPanel buttons = UiControls.transparentPanel(new GridLayout(1, 2, 16, 0));
+        buttons.add(UiControls.sizedButton("Eintragen", 'E', PixelTheme.ACCENT_GREEN,
+                assets.loadIcon(ImageAsset.ICON_ALLOW, 20), 182, 46, this::submit));
+        buttons.add(UiControls.sizedButton("Abbrechen", 'A', PixelTheme.ACCENT_RED,
+                assets.loadIcon(ImageAsset.ICON_REJECT, 20), 182, 46, onCancel));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        UiControls.addRow(card, gbc, heading, 0, 12);
+        GridBagConstraints gbc = UiControls.columnGbc();
+        UiControls.addRow(card, gbc, UiControls.label("Neuer Eintrag", PixelTheme.FONT_TITLE, PixelTheme.TEXT_DARK), 0, 12);
         UiControls.addRow(card, gbc, stageLabel, 0, 4);
         UiControls.addRow(card, gbc, scoreLabel, 0, 14);
-        UiControls.addRow(card, gbc, namePrompt, 0, 4);
+        UiControls.addRow(card, gbc, UiControls.label("Name:", PixelTheme.FONT_SUBTITLE,
+                PixelTheme.TEXT_DARK, SwingConstants.LEFT), 0, 4);
         UiControls.addRow(card, gbc, nameField, 0, 8);
         UiControls.addRow(card, gbc, warningLabel, 0, 10);
         UiControls.addRow(card, gbc, buttons, 6, 0);

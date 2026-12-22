@@ -334,6 +334,27 @@ class GameControllerTest {
         return decision == AdmissionDecision.ADMIT ? AdmissionDecision.REJECT : AdmissionDecision.ADMIT;
     }
 
+    @Test
+    void pauseAndResumeFromFeedbackRestoreFeedbackScreenEvenAfterOpeningRules() {
+        FakeScheduler scheduler = new FakeScheduler();
+        GameController controller = newController(scheduler);
+        controller.startNewGame(GameStage.OBERLIGA);
+
+        assertTrue(controller.makeDecision(expectedDecision(controller)).isPresent());
+        assertEquals(ScreenType.FEEDBACK, controller.getCurrentScreen());
+
+        controller.pause();
+        assertEquals(ScreenType.PAUSE, controller.getCurrentScreen());
+
+        controller.openRules();
+        assertEquals(ScreenType.RULES, controller.getCurrentScreen());
+        controller.closeRules();
+        assertEquals(ScreenType.PAUSE, controller.getCurrentScreen());
+
+        controller.resume();
+        assertEquals(ScreenType.FEEDBACK, controller.getCurrentScreen());
+    }
+
     private static GameController newController(FakeScheduler scheduler) {
         return new GameController(
                 new GameSessionService(),

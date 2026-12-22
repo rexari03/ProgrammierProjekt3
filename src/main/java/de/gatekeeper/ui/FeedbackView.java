@@ -12,19 +12,14 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.Scrollable;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.LayoutManager;
 import java.awt.Point;
-import java.awt.Rectangle;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
@@ -33,21 +28,16 @@ public final class FeedbackView extends JPanel {
     private final JLabel headerTitleLabel;
     private final JLabel timeBox;
     private final JPanel feedbackCard;
-    private final JLabel statusLabel = new JLabel("", SwingConstants.CENTER);
-    private final JLabel actionLabel = new JLabel("", SwingConstants.CENTER);
-    private final JLabel explanationLabel = new JLabel("", SwingConstants.CENTER);
-    private final JLabel deltaLabel = new JLabel("", SwingConstants.CENTER);
+    private final JLabel statusLabel = UiControls.label("", PixelTheme.FONT_TITLE, PixelTheme.ACCENT_GREEN);
+    private final JLabel actionLabel = UiControls.label("", PixelTheme.FONT_HEADING, PixelTheme.TEXT_DARK);
+    private final JLabel explanationLabel = UiControls.label("", PixelTheme.font(20f), PixelTheme.TEXT_DARK);
+    private final JLabel deltaLabel = UiControls.label("", PixelTheme.FONT_HEADING, PixelTheme.ACCENT_GREEN);
     private final GameplayHudBar hudBar;
     private final JButton nextButton;
     private JScrollPane educationalScroll;
 
-    public FeedbackView(AssetLoader assets,
-                        Runnable onNext,
-                        Runnable onRules,
-                        Runnable onPause,
-                        Runnable onToggleSound,
-                        BooleanSupplier isSoundEnabled,
-                        Runnable onMenu) {
+    public FeedbackView(AssetLoader assets, Runnable onNext, Runnable onRules, Runnable onPause,
+                        Runnable onToggleSound, BooleanSupplier isSoundEnabled, Runnable onMenu) {
         this.assets = Objects.requireNonNull(assets, "assets");
         Objects.requireNonNull(onNext, "onNext");
         Objects.requireNonNull(onRules, "onRules");
@@ -57,7 +47,6 @@ public final class FeedbackView extends JPanel {
         Objects.requireNonNull(onMenu, "onMenu");
 
         UiControls.configureScreen(this, 12, 12, 16);
-
         this.timeBox = UiControls.timeBox(assets, 0);
         HeaderBar header = UiControls.mockupHeaderWithTitle("", timeBox);
         this.headerTitleLabel = header.title();
@@ -68,14 +57,8 @@ public final class FeedbackView extends JPanel {
         this.feedbackCard = buildCenterCard();
         add(feedbackCard, BorderLayout.CENTER);
 
-        this.hudBar = new GameplayHudBar(
-                assets,
-                GameStage.STARTING_LIVES,
-                onRules,
-                onPause,
-                onToggleSound,
-                isSoundEnabled,
-                onMenu);
+        this.hudBar = new GameplayHudBar(assets, GameStage.STARTING_LIVES,
+                onRules, onPause, onToggleSound, isSoundEnabled, onMenu);
         add(hudBar, BorderLayout.SOUTH);
 
         UiControls.bindKey(this, "ENTER", "next", onNext);
@@ -88,8 +71,8 @@ public final class FeedbackView extends JPanel {
 
         GameStage stage = round.getStage();
         timeBox.setText(UiControls.formatTime(round.getTicketTimer().getRemainingTimeSeconds()));
-        headerTitleLabel.setText(
-                stage.getDisplayName() + " - Runde " + round.getCurrentTicketNumber() + "/" + stage.getControlCaseCount());
+        headerTitleLabel.setText(stage.getDisplayName() + " - Runde "
+                + round.getCurrentTicketNumber() + "/" + stage.getControlCaseCount());
 
         boolean correct = result.decisionCorrect();
         Color accent = correct ? PixelTheme.ACCENT_GREEN : PixelTheme.ACCENT_RED;
@@ -98,8 +81,7 @@ public final class FeedbackView extends JPanel {
         statusLabel.setForeground(accent);
         statusLabel.setIcon(assets.loadIcon(correct ? ImageAsset.ICON_ALLOW : ImageAsset.ICON_REJECT, 34));
         actionLabel.setText(actionSentence(correct, result.correctDecision()));
-        explanationLabel.setText("<html><div style='text-align:center; width:420px;'>"
-                + UiControls.escapeHtml(result.explanation()) + "</div></html>");
+        explanationLabel.setText(UiControls.htmlBlock(result.explanation(), 420, true));
 
         if (result.scoreChange() > 0) {
             deltaLabel.setText("+" + result.scoreChange() + " Punkte");
@@ -122,42 +104,28 @@ public final class FeedbackView extends JPanel {
     }
 
     private JPanel buildCenterCard() {
-        JPanel card = UiControls.cardPanel(new BorderLayout(0, 10),
-                PixelTheme.BG_CARD, PixelTheme.ACCENT_GREEN);
-        statusLabel.setFont(PixelTheme.FONT_TITLE);
-        statusLabel.setIconTextGap(12);
-        actionLabel.setFont(PixelTheme.FONT_HEADING);
-        actionLabel.setForeground(PixelTheme.TEXT_DARK);
-        explanationLabel.setFont(PixelTheme.font(20f));
-        explanationLabel.setForeground(PixelTheme.TEXT_DARK);
-        deltaLabel.setFont(PixelTheme.FONT_HEADING);
-
-        JPanel explanationCard = UiControls.cardPanel(
-                new BorderLayout(0, 6), PixelTheme.BG_CARD_ALT, PixelTheme.ACCENT_AMBER);
-        JLabel explanationHeading = new JLabel("Erklärung", SwingConstants.CENTER);
-        explanationHeading.setFont(PixelTheme.FONT_HEADING);
-        explanationHeading.setForeground(PixelTheme.TEXT_DARK);
-        explanationCard.add(explanationHeading, BorderLayout.NORTH);
-        explanationCard.add(explanationLabel, BorderLayout.CENTER);
-        JLabel readingReminder = new JLabel(
-                "<html><div style='text-align:center; width:420px;'>"
-                        + UiControls.escapeHtml(EverydaySafetyAdvice.FEEDBACK_REMINDER)
-                        + "</div></html>",
-                SwingConstants.CENTER);
-        readingReminder.setFont(PixelTheme.FONT_BODY);
-        readingReminder.setForeground(PixelTheme.TEXT_DARK);
-        explanationCard.add(readingReminder, BorderLayout.SOUTH);
-
-        EverydaySafetyPanel everydaySafetyPanel = new EverydaySafetyPanel();
-
-        JPanel summary = new JPanel(new GridBagLayout());
-        summary.setOpaque(false);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 1;
+        JPanel card = UiControls.cardPanel(new BorderLayout(0, 10), PixelTheme.BG_CARD, PixelTheme.ACCENT_GREEN);
+        JPanel educationalContent = UiControls.transparentPanel(new GridBagLayout());
+        GridBagConstraints gbc = UiControls.columnGbc();
         gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        UiControls.addRow(educationalContent, gbc, buildExplanationCard(), 0, 8);
+        UiControls.addRow(educationalContent, gbc, new EverydaySafetyPanel(), 0, 0);
+        this.educationalScroll = UiControls.verticalScrollPane(educationalContent);
+
+        JPanel footer = UiControls.transparentPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        footer.add(nextButton);
+
+        card.add(buildSummaryHeader(), BorderLayout.NORTH);
+        card.add(educationalScroll, BorderLayout.CENTER);
+        card.add(footer, BorderLayout.SOUTH);
+        return card;
+    }
+
+    private JPanel buildSummaryHeader() {
+        statusLabel.setIconTextGap(12);
+        JPanel summary = UiControls.transparentPanel(new GridBagLayout());
+        GridBagConstraints gbc = UiControls.columnGbc();
+        gbc.weightx = 1.0;
         gbc.insets = new Insets(0, 0, 4, 0);
         summary.add(statusLabel, gbc);
         gbc.gridx = 1;
@@ -168,73 +136,24 @@ public final class FeedbackView extends JPanel {
         gbc.gridwidth = 2;
         gbc.insets = new Insets(2, 0, 0, 0);
         summary.add(actionLabel, gbc);
-
-        JPanel educationalContent = new ScrollablePanel(new GridBagLayout());
-        educationalContent.setOpaque(false);
-        gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
-        UiControls.addRow(educationalContent, gbc, explanationCard, 0, 8);
-        UiControls.addRow(educationalContent, gbc, everydaySafetyPanel, 0, 0);
-
-        this.educationalScroll = new JScrollPane(educationalContent);
-        educationalScroll.setBorder(null);
-        educationalScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        educationalScroll.getVerticalScrollBar().setUnitIncrement(16);
-        educationalScroll.setOpaque(false);
-        educationalScroll.getViewport().setOpaque(false);
-
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
-        footer.setOpaque(false);
-        footer.add(nextButton);
-
-        card.add(summary, BorderLayout.NORTH);
-        card.add(educationalScroll, BorderLayout.CENTER);
-        card.add(footer, BorderLayout.SOUTH);
-        return card;
+        return summary;
     }
 
-    private static final class ScrollablePanel extends JPanel implements Scrollable {
-        private ScrollablePanel(LayoutManager layout) {
-            super(layout);
-        }
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return 16;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return 48;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return true;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            return false;
-        }
+    private JPanel buildExplanationCard() {
+        JPanel card = UiControls.cardPanel(new BorderLayout(0, 6), PixelTheme.BG_CARD_ALT, PixelTheme.ACCENT_AMBER);
+        card.add(UiControls.label("Erklärung", PixelTheme.FONT_HEADING, PixelTheme.TEXT_DARK), BorderLayout.NORTH);
+        card.add(explanationLabel, BorderLayout.CENTER);
+        card.add(UiControls.label(UiControls.htmlBlock(EverydaySafetyAdvice.FEEDBACK_REMINDER, 420, true),
+                PixelTheme.FONT_BODY, PixelTheme.TEXT_DARK), BorderLayout.SOUTH);
+        return card;
     }
 
     private static String actionSentence(boolean correct, AdmissionDecision correctDecision) {
         if (correct) {
             return correctDecision == AdmissionDecision.ADMIT
-                    ? "Fan erfolgreich eingelassen."
-                    : "Fan erfolgreich abgewiesen.";
+                    ? "Fan erfolgreich eingelassen." : "Fan erfolgreich abgewiesen.";
         }
         return correctDecision == AdmissionDecision.ADMIT
-                ? "Fan hätte eingelassen werden müssen."
-                : "Fan hätte abgewiesen werden müssen.";
+                ? "Fan hätte eingelassen werden müssen." : "Fan hätte abgewiesen werden müssen.";
     }
 }

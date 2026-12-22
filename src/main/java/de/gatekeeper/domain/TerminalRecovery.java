@@ -10,8 +10,13 @@ public final class TerminalRecovery {
         IN_PROGRESS, FAILED, COMPLETED
     }
 
-    private static final List<String> SEQUENCES = List.of("AS", "DFG", "HJKL");
-    private static final int[] LIMITS = {6, 4, 3};
+    private record Step(String sequence, int limitSeconds) {
+    }
+
+    private static final List<Step> STEPS = List.of(
+            new Step("AS", 6),
+            new Step("DFG", 4),
+            new Step("HJKL", 3));
 
     private final LongSupplier nanoTime;
     private int step;
@@ -42,7 +47,7 @@ public final class TerminalRecovery {
         if (entered == currentSequence().length()) {
             step++;
             entered = 0;
-            if (step == SEQUENCES.size()) {
+            if (step == STEPS.size()) {
                 completed = true;
                 return Outcome.COMPLETED;
             }
@@ -65,8 +70,12 @@ public final class TerminalRecovery {
         return step + 1;
     }
 
+    public int getTotalSteps() {
+        return STEPS.size();
+    }
+
     public String currentSequence() {
-        return SEQUENCES.get(step);
+        return STEPS.get(step).sequence();
     }
 
     public int getEnteredCount() {
@@ -75,15 +84,19 @@ public final class TerminalRecovery {
 
     public int getRemainingSeconds() {
         if (!started) {
-            return LIMITS[step];
+            return currentLimitSeconds();
         }
-        long remaining = TimeUnit.SECONDS.toNanos(LIMITS[step]) - (nanoTime.getAsLong() - startedAt);
+        long remaining = TimeUnit.SECONDS.toNanos(currentLimitSeconds()) - (nanoTime.getAsLong() - startedAt);
         return (int) Math.max(0, (remaining + TimeUnit.SECONDS.toNanos(1) - 1)
                 / TimeUnit.SECONDS.toNanos(1));
     }
 
+    private int currentLimitSeconds() {
+        return STEPS.get(step).limitSeconds();
+    }
+
     private boolean expired(long now) {
-        return now - startedAt >= TimeUnit.SECONDS.toNanos(LIMITS[step]);
+        return now - startedAt >= TimeUnit.SECONDS.toNanos(currentLimitSeconds());
     }
 
     private Outcome retry(long now) {

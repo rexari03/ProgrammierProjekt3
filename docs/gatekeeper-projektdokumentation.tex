@@ -445,7 +445,7 @@ Als einheitliche Schriftart wird die Pixel-Schrift \textbf{Jersey 15} (\texttt{J
     \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
         \item \emph{Schriftart:} \texttt{Jersey15-Regular.ttf} (Sarah Cadigan-Fried, Google Fonts, Lizenz: SIL Open Font License 1.1).
         \item \emph{Grafiken (31 PNGs):} Eigens für das Projekt erstellte Pixel-Art-Assets (10 Fan-/Techniker-Sprites, 3 Stadion-Hintergründe, 3 Ticket-Vorlagen, 14 UI-Icons, 1 Menü-Banner).
-        \item \emph{Audio (4 WAVs):} Eigens synthetisierte 44,1-kHz-/16-Bit-PCM-Soundeffekte (\texttt{scan\_ok.wav}, \texttt{scan\_error.wav}, \texttt{glitch\_alert.wav}, \texttt{stadium\_loop.wav}). Es werden keine externen lizenzpflichtigen Dritt-Audiodateien eingebunden.
+        \item \emph{Audio (4 WAVs):} Eigens für das Projekt synthetisierte 44,1-kHz-/16-Bit-PCM-Soundeffekte (\texttt{scan\_ok.wav}, \texttt{scan\_error.wav}, \texttt{glitch\_alert.wav}, \texttt{stadium\_loop.wav}). Es werden keine externen lizenzpflichtigen Dritt-Audiodateien eingebunden. Details zur KI-gestützten Erstellung von Grafiken und Sounds siehe Anhang~\ref{app:ki}.
     \end{itemize}
 \end{itemize}
 
@@ -551,5 +551,36 @@ Typische Fehlermuster über die drei Ligen (Oberliga: 5 Fälle [2 Einlass / 3 Ab
     \item Speicherort der Bestenlisten:\\
     {\small\texttt{\textasciitilde/.gatekeeper/leaderboards/leaderboard\_<stufe>.tsv}}
 \end{itemize}
+
+\newpage
+\section{Dokumentation des KI-Einsatzes}
+\label{app:ki}
+Während der Entwicklung von GateKeeper wurden KI-Werkzeuge gezielt unterstützend für die Erstellung visueller und akustischer Assets sowie für das Code-Refactoring eingesetzt. Die nachfolgende Übersicht dokumentiert verwendete Eingaben, übernommene bzw. angepasste Ergebnisse und die jeweilige Prüfung gemäß den Anforderungen der Lehrveranstaltung.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} Y Y Y}
+\toprule
+\textbf{Bereich} & \textbf{Verwendete Eingaben} & \textbf{Übernommene / angepasste Ergebnisse} & \textbf{Prüfung} \\
+\midrule
+Asset-Erstellung (Pixel-Art-Grafiken) &
+Beschreibungen für ein einheitliches Pixel-Art-Design (Stadionblau-Palette, drei Liga-Hintergründe, Fan- und Techniker-Charaktere, Ticket-Vorlagen und UI-Icons). &
+Generierung von 31 PNG-Assets (u.\,a. 10 Charakter-Sprites, 3 Stadion-Hintergründe, 3 Ticket-Vorlagen, 14 UI-Icons). Farbwirkung, Abmessungen, Transparenz und \emph{Nearest-Neighbor}-Skalierung wurden manuell geprüft und bei Bedarf nachgebessert. &
+Visuelle Kontrolle in allen Ansichten sowie automatisierte Lade- und Maßprüfung in \texttt{ThemeAndSoundTest}. \\[6pt]
+Sound-Erstellung (Audio-Effekte) &
+Vorgaben für kurze, klare Rückmeldetöne und eine dezente Stadion-Hintergrundschleife im PCM-WAV-Format (44,1\,kHz, 16\,Bit) ohne externe Lizenzabhängigkeiten. &
+Erzeugung der vier WAV-Dateien (\texttt{scan\_ok.wav}, \texttt{scan\_error.wav}, \texttt{glitch\_alert.wav}, \texttt{stadium\_loop.wav}) sowie Einbindung über den \texttt{SoundPlayer} mit Stummschaltungs-Funktion. &
+Akustischer Hörtest im laufenden Spiel (inkl. Loop-Übergang und Stummschalten) sowie Formatprüfung in \texttt{ThemeAndSoundTest}. \\[6pt]
+Code-Refactoring &
+Aufgabenstellungen zur klaren Trennung von Logik, Oberfläche und Anwendungssteuerung, zur Bündelung gemeinsamer UI-Bausteine (Farben, Schrift, Layout-Hilfen) und zur Straffung wiederkehrender Swing-Konstruktionen. &
+Strukturierung in die drei Pakete \texttt{logic}, \texttt{ui} und \texttt{app}, Zusammenführung gemeinsamer Hilfsmethoden in \texttt{Theme} sowie Integration von Ton-Umschaltung, Pause-Overlay und Bestenlisten-Eingabe in bestehende Views. Alle Vorschläge wurden vor der Übernahme nachvollzogen und manuell angepasst. &
+Vollständiger Durchlauf aller 20 automatisierten JUnit-5-Tests (Logik- und Swing-E2E-UI-Tests), Build der JAR mit \texttt{mvn package} sowie manuelle Spielprüfung aller drei Stufen. \\
+\bottomrule
+\end{tabularx}
+\caption{Übersicht über den dokumentierten Einsatz von KI-Werkzeugen}
+\end{table}
+
+Die fachliche Verantwortung für den gesamten abgegebenen Quellcode, die eingebundenen Medien, die durchgeführten Tests und diese Dokumentation liegt vollständig beim Autor.
 
 \end{document}

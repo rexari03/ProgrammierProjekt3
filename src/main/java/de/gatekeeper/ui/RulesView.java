@@ -1,7 +1,6 @@
 package de.gatekeeper.ui;
 
-import de.gatekeeper.domain.EverydaySafetyAdvice;
-import de.gatekeeper.ui.AssetLoader.ImageAsset;
+import de.gatekeeper.logic.EverydaySafetyAdvice;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -12,27 +11,16 @@ import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridLayout;
-import java.util.Objects;
 
 public final class RulesView extends JPanel {
     public RulesView(Runnable onBack) {
-        this(new AssetLoader(), onBack);
-    }
+        Theme.configureScreen(this, 14, 16, 24);
+        add(Theme.header("Regeln", null).panel(), BorderLayout.NORTH);
 
-    public RulesView(AssetLoader assets, Runnable onBack) {
-        Objects.requireNonNull(assets, "assets");
-        Objects.requireNonNull(onBack, "onBack");
-
-        UiControls.configureScreen(this, 14, 16, 24);
-        add(UiControls.mockupHeader("Regeln", null), BorderLayout.NORTH);
-
-        JPanel body = UiControls.cardPanel(new BorderLayout(0, 14), PixelTheme.BG_CARD, PixelTheme.BORDER_ACCENT);
-        JPanel sections = UiControls.transparentPanel(null);
+        JPanel sections = Theme.transparentPanel(null);
         sections.setLayout(new BoxLayout(sections, BoxLayout.Y_AXIS));
         sections.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-
-        addSection(sections, "Ziel",
-                "Prüfe die Tickets und entscheide, ob ein Fan hinein darf.");
+        addSection(sections, "Ziel", "Prüfe die Tickets und entscheide, ob ein Fan hinein darf.");
         sections.add(Box.createVerticalStrut(14));
         addSection(sections, "So funktioniert's",
                 "1. Prüfe die angezeigten Ticketmerkmale.",
@@ -40,50 +28,46 @@ public final class RulesView extends JPanel {
                 "3. Lies die Rückmeldung und prüfe den nächsten Fan.",
                 EverydaySafetyAdvice.LEARNING_REMINDER);
         sections.add(Box.createVerticalStrut(14));
-        EverydaySafetyPanel safetyPanel = new EverydaySafetyPanel();
-        safetyPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        sections.add(safetyPanel);
+        JPanel safety = Theme.safetyPanel();
+        safety.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sections.add(safety);
         sections.add(Box.createVerticalStrut(14));
         addSection(sections, "Punkte und Leben",
                 "Richtige Entscheidung: +10 Punkte",
                 "Falsche Entscheidung: 1 Leben weniger",
                 "Du startest mit 3 Leben. Bei 0 Leben endet die Runde.");
 
-        body.add(UiControls.verticalScrollPane(sections), BorderLayout.CENTER);
-        body.add(buildLegend(assets), BorderLayout.SOUTH);
+        JPanel legend = Theme.cardPanel(new GridLayout(1, 4, 8, 0), Theme.BG_CARD_ALT, Theme.BORDER_MUTED, 8, 10);
+        legend.add(legendItem("/images/ui/icon_allow.png", "Einlass OK"));
+        legend.add(legendItem("/images/ui/icon_reject.png", "Abweisen"));
+        legend.add(legendItem("/images/ui/icon_heart_full.png", "Leben"));
+        legend.add(legendItem("/images/ui/icon_usb_warning.png", "USB-Gefahr"));
 
+        JPanel body = Theme.cardPanel(new BorderLayout(0, 14), Theme.BG_CARD, Theme.BORDER_ACCENT);
+        body.add(Theme.verticalScrollPane(sections), BorderLayout.CENTER);
+        body.add(legend, BorderLayout.SOUTH);
         add(body, BorderLayout.CENTER);
-        add(UiControls.backFooter(assets, onBack), BorderLayout.SOUTH);
-        UiControls.bindEscape(this, "back", onBack);
-    }
-
-    private static JPanel buildLegend(AssetLoader assets) {
-        JPanel legend = UiControls.cardPanel(new GridLayout(1, 4, 8, 0),
-                PixelTheme.BG_CARD_ALT, PixelTheme.BORDER_MUTED, 8, 10);
-        legend.add(legendItem(assets, ImageAsset.ICON_ALLOW, "Einlass OK"));
-        legend.add(legendItem(assets, ImageAsset.ICON_REJECT, "Abweisen"));
-        legend.add(legendItem(assets, ImageAsset.ICON_HEART_FULL, "Leben"));
-        legend.add(legendItem(assets, ImageAsset.ICON_USB_WARNING, "USB-Gefahr"));
-        return legend;
+        add(Theme.backFooter(onBack), BorderLayout.SOUTH);
+        Theme.bindEscape(this, "back", onBack);
     }
 
     private static void addSection(JPanel parent, String heading, String... lines) {
-        JLabel title = UiControls.label(heading, PixelTheme.FONT_HEADING, PixelTheme.TEXT_DARK, SwingConstants.LEFT);
+        JLabel title = Theme.label(heading, Theme.FONT_HEADING, Theme.TEXT_DARK, SwingConstants.LEFT);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         parent.add(title);
         parent.add(Box.createVerticalStrut(4));
         for (String line : lines) {
-            JLabel entry = UiControls.label(UiControls.htmlBlock(line, 650, false),
-                    PixelTheme.FONT_BODY, PixelTheme.TEXT_DARK, SwingConstants.LEFT);
+            JLabel entry = Theme.label(Theme.htmlBlock(line, 650, false), Theme.FONT_BODY, Theme.TEXT_DARK,
+                    SwingConstants.LEFT);
             entry.setAlignmentX(Component.LEFT_ALIGNMENT);
             parent.add(entry);
             parent.add(Box.createVerticalStrut(2));
         }
     }
 
-    private static JLabel legendItem(AssetLoader assets, ImageAsset icon, String label) {
-        JLabel item = UiControls.label(label, PixelTheme.FONT_HUD, PixelTheme.TEXT_DARK);
-        item.setIcon(assets.loadIcon(icon, 24));
+    private static JLabel legendItem(String iconPath, String label) {
+        JLabel item = Theme.label(label, Theme.FONT_HUD, Theme.TEXT_DARK);
+        item.setIcon(Theme.icon(iconPath, 24));
         return item;
     }
 }

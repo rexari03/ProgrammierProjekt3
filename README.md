@@ -25,17 +25,13 @@ The effect is confined to the game and does not affect the operating system.
 
 ## Architecture
 
-- `app`: standalone entry point and application composition
-- `ui`: Swing panel and screen views
-- `controller`: UI-facing application flow
-- `domain`: stage and session state
-- `service`: session creation boundary for future game services
-- `repository`: persistence contract for the planned local leaderboard
+- `app`: standalone entry point (`LocalGameLauncher`) and embeddable host panel (`GatekeeperPanel`)
+- `logic`: stages, rules, control case loading, game loop state machine, terminal recovery, safety advice, and local TSV leaderboard storage
+- `ui`: Swing pixel-art views, shared theme/asset helper, and WAV sound player
 
 The project intentionally has no web backend, HTTP health endpoint, separate
 web frontend, or database: the project plan specifies an embeddable Swing
-`JPanel`, local file-based leaderboard storage, and no online functions. The
-leaderboard repository is only a contract at this stage; file serialization is
-not implemented.
+`JPanel`, local file-based leaderboard storage under `~/.gatekeeper/leaderboards`,
+and no online functions.
 The host can return to its menu by supplying a `Runnable` to
 `GatekeeperPanel`.

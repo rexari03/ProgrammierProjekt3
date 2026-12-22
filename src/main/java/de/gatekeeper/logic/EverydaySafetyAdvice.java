@@ -1,4 +1,4 @@
-package de.gatekeeper.domain;
+package de.gatekeeper.logic;
 
 import java.util.List;
 

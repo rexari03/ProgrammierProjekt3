@@ -1,15 +1,13 @@
 package de.gatekeeper.ui;
 
-import de.gatekeeper.domain.AdmissionDecision;
-import de.gatekeeper.domain.ControlCase;
-import de.gatekeeper.domain.FeatureType;
-import de.gatekeeper.domain.GameRound;
-import de.gatekeeper.domain.GameSession;
-import de.gatekeeper.domain.GameStage;
-import de.gatekeeper.domain.TicketFeature;
-import de.gatekeeper.ui.AssetLoader.ImageAsset;
-import de.gatekeeper.ui.PixelTheme.PixelImagePanel;
-import de.gatekeeper.ui.UiControls.HeaderBar;
+import de.gatekeeper.logic.ControlCase;
+import de.gatekeeper.logic.FeatureType;
+import de.gatekeeper.logic.GameStage;
+import de.gatekeeper.logic.GameStage.Decision;
+import de.gatekeeper.logic.GatekeeperGame;
+import de.gatekeeper.logic.GatekeeperGame.State;
+import de.gatekeeper.ui.Theme.HeaderBar;
+import de.gatekeeper.ui.Theme.PixelImagePanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -17,6 +15,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -31,145 +30,140 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public final class GameView extends JPanel {
-    private static final Font TICKET_FEATURE_FONT = PixelTheme.font(16f);
+    private static final String PLAY_CARD = "play";
+    private static final String PAUSE_CARD = "pause";
     private static final int MAX_TOKEN_CHARS = 26;
-    private static final ImageAsset[] FAN_SPRITES = {
-            ImageAsset.FAN_CASUAL_01, ImageAsset.FAN_CASUAL_02, ImageAsset.FAN_SUPPORTER_03,
-            ImageAsset.FAN_JERSEY_04, ImageAsset.FAN_CAP_05, ImageAsset.FAN_SENIOR_06,
-            ImageAsset.FAN_VIP_09, ImageAsset.FAN_BEANIE_07, ImageAsset.FAN_SCARF_08
+    private static final String[] FAN_SPRITES = {
+            "/images/fans/fan_casual_01.png", "/images/fans/fan_casual_02.png", "/images/fans/fan_supporter_03.png",
+            "/images/fans/fan_jersey_04.png", "/images/fans/fan_cap_05.png", "/images/fans/fan_senior_06.png",
+            "/images/fans/fan_vip_09.png", "/images/fans/fan_beanie_07.png", "/images/fans/fan_scarf_08.png"
     };
 
-    private final AssetLoader assets;
     private final JLabel headerTitleLabel;
     private final JLabel timeBox;
-    private final JLabel fanHeaderLabel = UiControls.label("Fan", PixelTheme.FONT_HEADING, PixelTheme.TEXT_LIGHT);
+    private final JLabel fanHeaderLabel = Theme.label("Fan", Theme.FONT_HEADING, Theme.TEXT_LIGHT);
     private final PixelImagePanel fanScene;
-    private final JLabel fanDialogLabel = UiControls.label("", PixelTheme.FONT_BODY, PixelTheme.TEXT_DARK);
-    private final Map<FeatureType, JLabel> featureValueLabels = new EnumMap<>(FeatureType.class);
+    private final JLabel fanDialogLabel = Theme.label("", Theme.FONT_BODY, Theme.TEXT_DARK);
+    private final Map<FeatureType, JLabel> featureLabels = new EnumMap<>(FeatureType.class);
     private final GameplayHudBar hudBar;
+    private final CardLayout centerCards = new CardLayout();
+    private final JPanel centerPanel = Theme.transparentPanel(centerCards);
+    private boolean paused;
 
-    public GameView(AssetLoader assets, GameSession session, Consumer<AdmissionDecision> onDecision,
-                    Runnable onBack, Runnable onRules, Runnable onPause,
-                    Runnable onToggleSound, BooleanSupplier isSoundEnabled) {
-        this.assets = Objects.requireNonNull(assets, "assets");
-        Objects.requireNonNull(session, "session");
-        Objects.requireNonNull(onDecision, "onDecision");
-        Objects.requireNonNull(onBack, "onBack");
-        Objects.requireNonNull(onRules, "onRules");
-        Objects.requireNonNull(onPause, "onPause");
-        Objects.requireNonNull(onToggleSound, "onToggleSound");
-        Objects.requireNonNull(isSoundEnabled, "isSoundEnabled");
-
-        GameStage stage = session.stage();
-        UiControls.configureScreen(this, 12, 12, 16);
-
-        this.timeBox = UiControls.timeBox(assets, stage.getTimeLimitPerTicketSeconds());
-        HeaderBar header = UiControls.mockupHeaderWithTitle(
-                stage.getDisplayName() + " - Runde 1/" + stage.getControlCaseCount(), timeBox);
+    public GameView(GameStage stage, Consumer<Decision> onDecision, Runnable onBack, Runnable onRules,
+                    Runnable onPause, Runnable onResume, Runnable onToggleSound, BooleanSupplier isSoundEnabled) {
+        Objects.requireNonNull(stage, "stage");
+        Theme.configureScreen(this, 12, 12, 16);
+        this.timeBox = Theme.timeBox(stage.timeLimitSeconds());
+        HeaderBar header = Theme.header(stage.displayName() + " - Runde 1/" + stage.controlCaseCount(), timeBox);
         this.headerTitleLabel = header.title();
         add(header.panel(), BorderLayout.NORTH);
 
-        this.fanScene = new PixelImagePanel(assets.loadStageBackground(stage), assets.load(ImageAsset.FAN_CASUAL_01));
-        JPanel workspace = UiControls.transparentPanel(new GridLayout(1, 2, 14, 0));
+        this.fanScene = new PixelImagePanel(Theme.stageBackground(stage), Theme.loadImage(FAN_SPRITES[0]));
+        JPanel workspace = Theme.transparentPanel(new GridLayout(1, 2, 14, 0));
         workspace.add(buildFanPanel());
         workspace.add(buildTerminalPanel(stage, onDecision));
-        add(workspace, BorderLayout.CENTER);
 
-        this.hudBar = new GameplayHudBar(assets, stage.getStartingLives(),
-                onRules, onPause, onToggleSound, isSoundEnabled, onBack);
+        centerPanel.add(workspace, PLAY_CARD);
+        centerPanel.add(Theme.wrapCentered(buildPauseCard(onResume, onRules, onBack)), PAUSE_CARD);
+        add(centerPanel, BorderLayout.CENTER);
+
+        this.hudBar = new GameplayHudBar(GameStage.STARTING_LIVES, onRules, onPause,
+                onToggleSound, isSoundEnabled, onBack);
         add(hudBar, BorderLayout.SOUTH);
-        UiControls.bindEscape(this, "pause", onPause);
+        Theme.bindEscape(this, "toggle-pause", () -> (paused ? onResume : onPause).run());
     }
 
-    public void updateFromState(GameRound round, ControlCase controlCase) {
-        Objects.requireNonNull(round, "round");
-        Objects.requireNonNull(controlCase, "controlCase");
-        GameStage stage = round.getStage();
-
-        headerTitleLabel.setText(stage.getDisplayName() + " - Runde "
-                + round.getCurrentTicketNumber() + "/" + stage.getControlCaseCount());
-        int remaining = Math.max(0, round.getTicketTimer().getRemainingTimeSeconds());
-        timeBox.setText(UiControls.formatTime(remaining));
-        timeBox.setForeground(remaining <= 5 ? PixelTheme.ACCENT_RED : PixelTheme.ACCENT_AMBER);
-
-        fanHeaderLabel.setText("Fan: " + controlCase.fan().name());
-        fanScene.setImages(assets.loadStageBackground(stage),
-                assets.load(selectFanSprite(controlCase, stage, round.getCurrentTicketNumber())));
-        fanDialogLabel.setText(UiControls.htmlBlock("„" + controlCase.dialog() + "“", 280, true));
-
-        for (FeatureType type : stage.getRequiredFeatureTypes()) {
-            JLabel valueLabel = featureValueLabels.get(type);
-            if (valueLabel == null) {
-                continue;
-            }
-            TicketFeature feature = controlCase.ticket().getFeature(type);
-            valueLabel.setText(feature == null ? "— (fehlt)" : wrapFeatureHtml(feature.value()));
-            valueLabel.setForeground(feature == null ? PixelTheme.TEXT_MUTED : PixelTheme.TEXT_LIGHT);
+    public void updateFromState(GatekeeperGame game) {
+        GameStage stage = game.getStage();
+        if (stage == null) {
+            return;
         }
-        hudBar.update(round.getScore(), round.getRemainingLives());
+        paused = game.getState() == State.PAUSED;
+        centerCards.show(centerPanel, paused ? PAUSE_CARD : PLAY_CARD);
+        headerTitleLabel.setText(stage.displayName() + " - Runde "
+                + game.getCurrentTicketNumber() + "/" + stage.controlCaseCount());
+        int remaining = game.getRemainingSeconds();
+        timeBox.setText(Theme.formatTime(remaining));
+        timeBox.setForeground(remaining <= 5 ? Theme.ACCENT_RED : Theme.ACCENT_AMBER);
+        hudBar.update(game.getScore(), game.getRemainingLives());
+
+        ControlCase controlCase = game.getCurrentCase();
+        if (controlCase == null) {
+            return;
+        }
+        fanHeaderLabel.setText("Fan: " + controlCase.fanName());
+        String sprite = controlCase.fanName().startsWith("Techniker")
+                ? "/images/fans/technician_suspicious.png"
+                : FAN_SPRITES[Math.floorMod(stage.ordinal() * 3 + Math.max(0, game.getCurrentTicketNumber() - 1),
+                        FAN_SPRITES.length)];
+        fanScene.setImages(Theme.stageBackground(stage), Theme.loadImage(sprite));
+        fanDialogLabel.setText(Theme.htmlBlock("„" + controlCase.dialog() + "“", 280, true));
+
+        for (FeatureType type : stage.requiredFeatures()) {
+            JLabel label = featureLabels.get(type);
+            if (label != null) {
+                String value = controlCase.feature(type);
+                label.setText(value == null ? "— (fehlt)" : wrapFeatureHtml(value));
+                label.setForeground(value == null ? Theme.TEXT_MUTED : Theme.TEXT_LIGHT);
+            }
+        }
     }
 
     private JPanel buildFanPanel() {
-        JPanel panel = UiControls.cardPanel(new BorderLayout(0, 10), PixelTheme.BG_PANEL, PixelTheme.BORDER_MUTED);
+        JPanel panel = Theme.cardPanel(new BorderLayout(0, 10), Theme.BG_PANEL, Theme.BORDER_MUTED);
         panel.add(fanHeaderLabel, BorderLayout.NORTH);
-        fanScene.setBorder(BorderFactory.createLineBorder(PixelTheme.BORDER_DARK, 3));
+        fanScene.setBorder(BorderFactory.createLineBorder(Theme.BORDER_DARK, 3));
         panel.add(fanScene, BorderLayout.CENTER);
         fanDialogLabel.setOpaque(true);
-        fanDialogLabel.setBackground(PixelTheme.BG_CARD);
-        fanDialogLabel.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_ACCENT, 10, 12));
+        fanDialogLabel.setBackground(Theme.BG_CARD);
+        fanDialogLabel.setBorder(Theme.pixelBorder(Theme.BORDER_DARK, Theme.BORDER_ACCENT, 10, 12));
         panel.add(fanDialogLabel, BorderLayout.SOUTH);
         return panel;
     }
 
-    private JPanel buildTerminalPanel(GameStage stage, Consumer<AdmissionDecision> onDecision) {
-        JPanel panel = UiControls.cardPanel(new BorderLayout(0, 10), PixelTheme.BG_PANEL, PixelTheme.BORDER_ACCENT);
-        panel.add(UiControls.label("Kontrollterminal", PixelTheme.FONT_HEADING, PixelTheme.TEXT_LIGHT), BorderLayout.NORTH);
+    private JPanel buildTerminalPanel(GameStage stage, Consumer<Decision> onDecision) {
+        JPanel panel = Theme.cardPanel(new BorderLayout(0, 10), Theme.BG_PANEL, Theme.BORDER_ACCENT);
+        panel.add(Theme.label("Kontrollterminal", Theme.FONT_HEADING, Theme.TEXT_LIGHT), BorderLayout.NORTH);
 
-        JPanel center = UiControls.transparentPanel(new BorderLayout(0, 10));
-        JPanel ticketStage = UiControls.cardPanel(
-                new GridBagLayout(), PixelTheme.BG_SURFACE, PixelTheme.BORDER_MUTED, 10, 12);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 0;
-        gbc.weighty = 1.0;
-        gbc.anchor = GridBagConstraints.CENTER;
-        gbc.insets = new Insets(0, 2, 0, 14);
-        ticketStage.add(buildTicketPreviewColumn(stage), gbc);
+        JPanel ticketStage = Theme.cardPanel(new GridBagLayout(), Theme.BG_SURFACE, Theme.BORDER_MUTED, 10, 12);
+        GridBagConstraints left = Theme.gbc(0, 0, 0.0, GridBagConstraints.NONE, new Insets(0, 2, 0, 14));
+        left.weighty = 1.0;
+        ticketStage.add(buildTicketPreview(stage), left);
+        GridBagConstraints right = Theme.gbc(1, 0, 1.0, GridBagConstraints.HORIZONTAL, new Insets(0, 0, 0, 0));
+        right.weighty = 1.0;
+        ticketStage.add(buildFeatureList(stage), right);
 
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        ticketStage.add(buildFeatureList(stage), gbc);
-        center.add(ticketStage, BorderLayout.CENTER);
-
-        JLabel referenceBanner = UiControls.label(wrapReferenceHtml(stage),
-                PixelTheme.font(15f), PixelTheme.TEXT_DARK, SwingConstants.LEFT);
+        JLabel referenceBanner = Theme.label(wrapReferenceHtml(stage), Theme.font(15f), Theme.TEXT_DARK,
+                SwingConstants.LEFT);
         referenceBanner.setOpaque(true);
-        referenceBanner.setBackground(PixelTheme.BG_CARD);
-        referenceBanner.setBorder(PixelTheme.pixelBorder(PixelTheme.BORDER_DARK, PixelTheme.BORDER_ACCENT, 6, 8));
-        center.add(referenceBanner, BorderLayout.SOUTH);
+        referenceBanner.setBackground(Theme.BG_CARD);
+        referenceBanner.setBorder(Theme.pixelBorder(Theme.BORDER_DARK, Theme.BORDER_ACCENT, 6, 8));
 
+        JPanel center = Theme.transparentPanel(new BorderLayout(0, 10));
+        center.add(ticketStage, BorderLayout.CENTER);
+        center.add(referenceBanner, BorderLayout.SOUTH);
         panel.add(center, BorderLayout.CENTER);
         panel.add(buildDecisionButtons(onDecision), BorderLayout.SOUTH);
         return panel;
     }
 
-    private JPanel buildTicketPreviewColumn(GameStage stage) {
-        ImageAsset template = switch (stage) {
-            case OBERLIGA -> ImageAsset.TICKET_PAPER;
-            case REGIONALLIGA -> ImageAsset.TICKET_SMARTPHONE;
-            case BUNDESLIGA -> ImageAsset.TICKET_SECURITY_BADGE;
+    private static JPanel buildTicketPreview(GameStage stage) {
+        String template = switch (stage) {
+            case OBERLIGA -> "/images/tickets/paper_ticket_template.png";
+            case REGIONALLIGA -> "/images/tickets/smartphone_ticket_template.png";
+            case BUNDESLIGA -> "/images/tickets/security_badge_template.png";
         };
-        JPanel column = UiControls.transparentPanel(new BorderLayout(0, 8));
-        Dimension previewSize = stage == GameStage.OBERLIGA ? new Dimension(108, 76) : new Dimension(94, 112);
-        PixelImagePanel preview = new PixelImagePanel(assets.load(template));
-        preview.setPreferredSize(previewSize);
-        preview.setMinimumSize(previewSize);
-        column.add(preview, BorderLayout.CENTER);
+        Dimension size = stage == GameStage.OBERLIGA ? new Dimension(108, 76) : new Dimension(94, 112);
+        PixelImagePanel preview = new PixelImagePanel(Theme.loadImage(template));
+        preview.setPreferredSize(size);
+        preview.setMinimumSize(size);
 
+        JPanel column = Theme.transparentPanel(new BorderLayout(0, 8));
+        column.add(preview, BorderLayout.CENTER);
         if (stage.supportsTerminalDisruption()) {
-            JPanel badges = UiControls.transparentPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
-            badges.add(new JLabel(assets.loadIcon(ImageAsset.HOLOGRAM_SEAL, 30)));
+            JPanel badges = Theme.transparentPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+            badges.add(new JLabel(Theme.icon("/images/ui/hologram_seal.png", 30)));
             column.add(badges, BorderLayout.SOUTH);
         }
         column.setMinimumSize(column.getPreferredSize());
@@ -177,118 +171,86 @@ public final class GameView extends JPanel {
     }
 
     private JPanel buildFeatureList(GameStage stage) {
-        JPanel list = UiControls.transparentPanel(new GridBagLayout());
-        Font featureFont = stage == GameStage.OBERLIGA ? PixelTheme.font(17f) : TICKET_FEATURE_FONT;
-        int padY = stage == GameStage.OBERLIGA ? 5 : 2;
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        gbc.insets = new Insets(padY, 0, padY, 8);
-
-        for (FeatureType type : stage.getRequiredFeatureTypes()) {
-            gbc.gridx = 0;
-            gbc.weightx = 0.0;
-            gbc.fill = GridBagConstraints.NONE;
-            list.add(UiControls.label(type.getDisplayName() + ":", featureFont,
-                    PixelTheme.BORDER_ACCENT, SwingConstants.LEFT), gbc);
-
-            gbc.gridx = 1;
-            gbc.weightx = 1.0;
-            gbc.fill = GridBagConstraints.HORIZONTAL;
-            JLabel valueLabel = UiControls.label("", featureFont, PixelTheme.TEXT_LIGHT, SwingConstants.LEFT);
-            featureValueLabels.put(type, valueLabel);
-            list.add(valueLabel, gbc);
-            gbc.gridy++;
+        JPanel list = Theme.transparentPanel(new GridBagLayout());
+        Font font = stage == GameStage.OBERLIGA ? Theme.font(17f) : Theme.font(16f);
+        Insets insets = new Insets(stage == GameStage.OBERLIGA ? 5 : 2, 0, stage == GameStage.OBERLIGA ? 5 : 2, 8);
+        int row = 0;
+        for (FeatureType type : stage.requiredFeatures()) {
+            GridBagConstraints keyGbc = Theme.gbc(0, row, 0.0, GridBagConstraints.NONE, insets);
+            keyGbc.anchor = GridBagConstraints.NORTHWEST;
+            list.add(Theme.label(type.displayName() + ":", font, Theme.BORDER_ACCENT, SwingConstants.LEFT), keyGbc);
+            GridBagConstraints valGbc = Theme.gbc(1, row++, 1.0, GridBagConstraints.HORIZONTAL, insets);
+            valGbc.anchor = GridBagConstraints.NORTHWEST;
+            JLabel value = Theme.label("", font, Theme.TEXT_LIGHT, SwingConstants.LEFT);
+            featureLabels.put(type, value);
+            list.add(value, valGbc);
         }
         return list;
     }
 
-    private JPanel buildDecisionButtons(Consumer<AdmissionDecision> onDecision) {
-        JPanel decisions = UiControls.transparentPanel(new GridBagLayout());
-        JButton allow = UiControls.button("Einlass gewähren", 'E', PixelTheme.ACCENT_GREEN,
-                assets.loadIcon(ImageAsset.ICON_ALLOW, 20), () -> onDecision.accept(AdmissionDecision.ADMIT));
-        JButton reject = UiControls.button("Abweisen", 'A', PixelTheme.ACCENT_RED,
-                assets.loadIcon(ImageAsset.ICON_REJECT, 20), () -> onDecision.accept(AdmissionDecision.REJECT));
+    private static JPanel buildDecisionButtons(Consumer<Decision> onDecision) {
+        JPanel decisions = Theme.transparentPanel(new GridBagLayout());
+        JButton allow = Theme.button("Einlass gewähren", 'E', Theme.ACCENT_GREEN,
+                Theme.icon("/images/ui/icon_allow.png", 20), () -> onDecision.accept(Decision.ADMIT));
+        JButton reject = Theme.button("Abweisen", 'A', Theme.ACCENT_RED,
+                Theme.icon("/images/ui/icon_reject.png", 20), () -> onDecision.accept(Decision.REJECT));
         allow.setIconTextGap(8);
         reject.setIconTextGap(8);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 0.58;
-        gbc.insets = new Insets(0, 0, 0, 5);
-        decisions.add(allow, gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 0.42;
-        gbc.insets = new Insets(0, 5, 0, 0);
-        decisions.add(reject, gbc);
+        decisions.add(allow, Theme.gbc(0, 0, 0.58, GridBagConstraints.HORIZONTAL, new Insets(0, 0, 0, 5)));
+        decisions.add(reject, Theme.gbc(1, 0, 0.42, GridBagConstraints.HORIZONTAL, new Insets(0, 5, 0, 0)));
         return decisions;
     }
 
-    private static ImageAsset selectFanSprite(ControlCase controlCase, GameStage stage, int ticketNumber) {
-        if (controlCase.fan().name().startsWith("Techniker")) {
-            return ImageAsset.TECHNICIAN_SUSPICIOUS;
-        }
-        return FAN_SPRITES[Math.floorMod(stage.ordinal() * 3 + Math.max(0, ticketNumber - 1), FAN_SPRITES.length)];
+    private static JPanel buildPauseCard(Runnable onResume, Runnable onRules, Runnable onBack) {
+        JPanel card = Theme.cardPanel(new BorderLayout(0, 18), Theme.BG_PANEL, Theme.ACCENT_AMBER, 24, 34);
+        card.setPreferredSize(new Dimension(380, 320));
+        card.add(Theme.label("Pause", Theme.FONT_TITLE, Theme.TEXT_LIGHT), BorderLayout.NORTH);
+        JPanel buttons = Theme.transparentPanel(new GridLayout(3, 1, 0, 12));
+        buttons.add(Theme.button("Fortsetzen", 'F', Theme.ACCENT_GREEN,
+                Theme.icon("/images/ui/icon_play.png", 22), onResume));
+        buttons.add(Theme.button("Regeln", 'R', Theme.ACCENT_BLUE,
+                Theme.icon("/images/ui/icon_rules.png", 22), onRules));
+        buttons.add(Theme.button("Zum Hauptmenü", 'H', Theme.ACCENT_RED,
+                Theme.icon("/images/ui/icon_exit.png", 22), onBack));
+        card.add(buttons, BorderLayout.CENTER);
+        return card;
     }
 
     private static String wrapReferenceHtml(GameStage stage) {
         StringBuilder html = new StringBuilder("<html><div><b>Heute gültig:</b> ");
-        String[] lines = stage.getReferenceSummary().split("\\R");
+        String[] lines = stage.referenceSummary().split("\\R");
         for (int i = 0; i < lines.length; i++) {
             String line = i == 0 && lines[i].startsWith("Event: ")
                     ? lines[i].substring("Event: ".length()) : lines[i];
             if (i > 0) {
                 html.append(line.startsWith("Code-Start") ? " &bull; " : "<br>");
             }
-            html.append(UiControls.escapeHtml(line));
+            html.append(Theme.escapeHtml(line));
         }
         return html.append("</div></html>").toString();
     }
 
     private static String wrapFeatureHtml(String rawValue) {
-        String[] words = rawValue.split(" ", -1);
         StringBuilder html = new StringBuilder("<html><div style='width:148px;'>");
-        for (int i = 0; i < words.length; i++) {
-            if (i > 0) {
+        for (String word : rawValue.split(" ", -1)) {
+            if (html.charAt(html.length() - 1) != '>') {
                 html.append(' ');
             }
-            html.append(wrapLongToken(words[i]));
+            html.append(word.length() <= MAX_TOKEN_CHARS ? Theme.escapeHtml(word) : wrapLongToken(word));
         }
         return html.append("</div></html>").toString();
     }
 
     private static String wrapLongToken(String token) {
-        if (token.length() <= MAX_TOKEN_CHARS) {
-            return UiControls.escapeHtml(token);
-        }
         StringBuilder out = new StringBuilder();
-        int currentLen = 0;
-        int start = 0;
-        for (int i = 0; i < token.length(); i++) {
-            char ch = token.charAt(i);
-            boolean delim = ch == '/' || ch == '@' || ch == '-' || ch == '.' || ch == '?' || ch == '&';
-            if (delim && ch == '/' && i + 1 < token.length() && token.charAt(i + 1) == '/') {
-                i++;
-            }
-            if (!delim && i < token.length() - 1) {
-                continue;
-            }
-            String segment = token.substring(start, i + 1);
-            start = i + 1;
-            if (currentLen > 0 && currentLen + segment.length() > MAX_TOKEN_CHARS) {
+        int lineLen = 0;
+        for (String seg : token.split("(?<=[/@\\-.?&])")) {
+            if (lineLen > 0 && lineLen + seg.length() > MAX_TOKEN_CHARS) {
                 out.append("<br>");
-                currentLen = 0;
+                lineLen = 0;
             }
-            for (int off = 0; off < segment.length(); off += MAX_TOKEN_CHARS) {
-                if (off > 0) {
-                    out.append("<br>");
-                    currentLen = 0;
-                }
-                String chunk = segment.substring(off, Math.min(segment.length(), off + MAX_TOKEN_CHARS));
-                out.append(UiControls.escapeHtml(chunk));
-                currentLen += chunk.length();
-            }
+            out.append(Theme.escapeHtml(seg));
+            lineLen += seg.length();
         }
         return out.toString();
     }

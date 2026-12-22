@@ -1,4 +1,4 @@
-package de.gatekeeper.domain;
+package de.gatekeeper.logic;
 
 public enum FeatureType {
     EVENT("Event", "Event"),
@@ -16,11 +16,11 @@ public enum FeatureType {
         this.referenceLabel = referenceLabel;
     }
 
-    public String getDisplayName() {
+    public String displayName() {
         return displayName;
     }
 
-    public String getReferenceLabel() {
+    public String referenceLabel() {
         return referenceLabel;
     }
 }
